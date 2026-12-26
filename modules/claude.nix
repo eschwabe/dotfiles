@@ -7,7 +7,7 @@
   config = lib.mkIf config.dotfiles.claude.enable {
     programs.claude-code = {
       enable = true;
-      # Homebrew installs Claude Code, because it updates more often than nixpkgs.
+      # Installed separately, because it updates more often than nixpkgs.
       package = null;
       # Claude Code saves its own changes to settings.json, so it must stay writable.
       mutableSettings = true;

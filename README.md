@@ -25,7 +25,7 @@ Edit the files here, then run:
 home-manager switch --flake .#laptop
 ```
 
-On a Mac, this also installs missing Homebrew apps. It never upgrades or removes any. To undo a change, run `home-manager switch --rollback`.
+On a Mac, this also installs missing apps from the Homebrew list. It never upgrades or removes any. Apps installed any other way, such as VS Code and Claude Code, are managed by hand. To undo a change, run `home-manager switch --rollback`.
 
 To update the Nix packages, run `nix flake update` and switch again.
 

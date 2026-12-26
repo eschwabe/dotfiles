@@ -59,26 +59,17 @@ in
         "opencode"
       ];
       casks = [
-        "1password"
         "caffeine"
-        "claude"
-        "claude-code"
         "copilot-cli"
         "devtoys"
-        "docker-desktop"
         "font-fira-code"
         "ghostty"
         "git-credential-manager"
-        "google-chrome"
         "linearmouse"
-        "logi-options+"
         "maccy"
         "rectangle"
         "topnotch"
         "utm"
-        "visual-studio-code"
-        "visual-studio-code@insiders"
-        "zed"
       ];
     };
 

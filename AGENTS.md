@@ -14,7 +14,7 @@ Guidance for coding agents working in this repository. Read `README.md` first fo
 - Prefer Home Manager options to whole files, so that a private profile can add to them. Import plain TOML or JSON files into options where a module supports it.
 - Give each new topic a module with a `dotfiles.<topic>.enable` option that defaults to `true`.
 - Use `lib.mkDefault` only for values a private profile is likely to change. Other conflicts should fail the build.
-- List a tool under Nix or Homebrew, not both. Homebrew is for Mac apps, fonts and tools that update often.
+- List a tool under Nix or Homebrew, not both. Homebrew is for Mac apps, fonts and tools that update often. The shared app list only holds apps the owner installs with Homebrew; other apps are managed by hand.
 - Never add a Homebrew cleanup step. It would remove apps that something else installed.
 
 ## Checks
