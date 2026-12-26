@@ -1,7 +1,7 @@
 # Dotfiles
 
 ## Overview
-Dotfile configurations for MacOS and Linux. The repository is setup to be installed in your $HOME directory. The dotfiles
+Dotfile configurations for MacOS and Linux. The repository is set up to be installed in your $HOME directory. The dotfiles
 include configuration for zsh, fish, vim, fonts, git, and other tools. The dotfiles are installed and managed with git.
 
 ## Installation
@@ -18,9 +18,15 @@ dotfiles config --local status.showUntrackedFiles no
 ```
 
 ## Customization
-Additional shell (bash or zsh) files may be added to the ~/.profile.d directory. Anyfiles will be automatically sourced.
+Bash sources any `~/.profile.d/*.sh` file at login, so machine-specific settings can go there. Zsh sources every file in `~/.config/zsh`.
 
-Executable scripts amy be added to `$HOME/.local/bin`.
+Executable scripts may be added to `$HOME/.local/bin`.
+
+## Checks
+Pull requests run syntax checks on the shell files and validate the JSON and TOML settings.
+
+## License
+[MIT](LICENSE). Third-party files, such as the git completion script and the Vim color scheme, keep their own licenses.
 
 ## References
 * https://github.com/andsens/homeshick
