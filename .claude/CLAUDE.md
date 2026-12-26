@@ -20,6 +20,7 @@
 # GitHub Pull Requests
 - Create all PRs as drafts using the '--draft' option of 'gh pr create'
 - When creating a new feature branch, always prefix the branch name with the GitHub username followed by a '/' character
+- Before asking me to review any pull request, run /code-review at medium effort on it and address the findings. Flag any major issues that need my attention.
 
 ## Pull Request Descriptions
 - Keep descriptions concise and high-level. Don't mention specific files or functions — those are obvious from the diff.
