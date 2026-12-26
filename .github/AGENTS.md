@@ -28,6 +28,8 @@ Personal configuration for macOS and Linux: zsh, bash, fish, vim, git, Ghostty, 
 .github/scripts/check-syntax.sh   # needs bash, zsh, fish and Python 3.11+; also run by CI
 ```
 
+In an installed copy, where the repository is `~/.dotfiles`, run `GIT_DIR=~/.dotfiles GIT_WORK_TREE=~ ~/.github/scripts/check-syntax.sh`.
+
 It only parses files. Test behavior in a new shell.
 
 Changes to `master` go through a pull request.
