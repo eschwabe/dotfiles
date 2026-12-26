@@ -1,0 +1,52 @@
+{
+  lib,
+  mkHome,
+  system,
+}:
+let
+  profile =
+    extra:
+    mkHome {
+      inherit system;
+      modules = [
+        ./templates/private-profile/profile.nix
+        extra
+      ];
+    };
+  combined = profile { };
+  inherit (combined) pkgs;
+
+  mustFail =
+    name: extra:
+    let
+      result = builtins.tryEval (profile extra).activationPackage.drvPath;
+    in
+    pkgs.runCommand "rejects-${name}" { } (
+      if result.success then "echo 'The build accepted a conflict: ${name}' >&2; exit 1" else "touch $out"
+    );
+in
+{
+  private-profile = combined.activationPackage;
+
+  rejects-different-values = mustFail "different-values" {
+    programs.git.settings.push.default = "current";
+  };
+
+  rejects-nix-and-homebrew-duplicate = mustFail "nix-and-homebrew-duplicate" {
+    dotfiles.homebrew.enable = lib.mkForce true;
+    dotfiles.homebrew.brews = [ "ripgrep" ];
+  };
+
+  rejects-replaced-file = pkgs.testers.testBuildFailure (
+    (profile { home.file.".zshrc".text = "replaced"; }).config.home-files
+  );
+
+  shell-syntax = pkgs.runCommand "shell-syntax" { } ''
+    cd ${combined.config.home-files}
+    ${pkgs.zsh}/bin/zsh -n .zshrc
+    ${pkgs.zsh}/bin/zsh -n .zprofile
+    ${pkgs.bash}/bin/bash -n .bashrc
+    HOME=$TMPDIR ${pkgs.fish}/bin/fish -n .config/fish/config.fish
+    touch $out
+  '';
+}

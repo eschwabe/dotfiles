@@ -1,0 +1,79 @@
+# Dotfiles
+
+Personal configuration for macOS and Linux: zsh, bash, fish, Vim, git, SSH, Ghostty, starship, Claude Code, command-line tools and Mac apps. [Home Manager](https://nix-community.github.io/home-manager/) builds it with Nix.
+
+## Set up a device
+
+1. [Install Nix](https://nixos.org/download/). On a Mac, also [install Homebrew](https://brew.sh).
+2. Clone the repository to a normal folder, such as `~/Repos/dotfiles`.
+3. From that folder, switch to the configuration. Use `laptop` for the Mac or `linux` for Linux:
+
+   ```bash
+   nix --extra-experimental-features 'nix-command flakes' run \
+     github:nix-community/home-manager/release-26.11 -- switch -b backup --flake .#laptop
+   ```
+
+Files already in the way are renamed to end in `.backup`. Check `~/.zprofile.backup` and `~/.zshenv.backup` for lines you still need.
+
+Put your git name and email in `~/.gitconfig.user`. If there is a `~/.gitconfig`, move it away, because git lets it override these settings.
+
+## Make a change
+
+Edit the files here, then run:
+
+```bash
+home-manager switch --flake .#laptop
+```
+
+On a Mac, this also installs missing Homebrew apps. It never upgrades or removes any. To undo a change, run `home-manager switch --rollback`.
+
+To update the Nix packages, run `nix flake update` and switch again.
+
+## Layout
+
+- `modules/`: shared settings, one file per topic. Each topic can be turned off, for example with `dotfiles.securityTools.enable = false`.
+- `hosts/`: settings for one device.
+- `config/`: files kept in their own format.
+- `.claude/`: Claude Code settings and personal instructions.
+- `templates/private-profile/`: starting point for a private profile.
+
+Machine-specific shell settings can go in `~/.profile.d/*.sh` for bash or `~/.config/fish/config.local.fish` for fish.
+
+## Private profiles
+
+A device that needs private settings has its own repository, which imports this one and adds settings, config files, packages and apps. Create it with:
+
+```bash
+nix flake init -t github:eschwabe/dotfiles#private-profile
+```
+
+Only one Home Manager configuration can be active for a user account, so switch to the private one on that device and not to this one as well.
+
+- Lists such as packages, apps and aliases are combined.
+- Setting an option to a different value than this repository fails the build. Use `lib.mkForce` to override it on purpose.
+- A private profile can add its own files, but replacing a file managed here fails the build.
+- Don't put secrets in either repository. Nix copies files to a folder that every user on the machine can read.
+
+## Move from the old checkout
+
+Earlier versions were a bare repository in `~/.dotfiles`, checked out over the home directory. Set up the device as above, then remove what the old version left behind:
+
+```bash
+rm -rf ~/.dotfiles ~/.config/zsh ~/.config/zsh-disabled ~/.config/zsh-themes ~/.config/bash
+rm -f ~/.gitconfig.settings ~/.gitconfig.example ~/.local/bin/dotfiles-{brew,gitconfig}-init ~/.config/fish/functions/dotfiles.fish
+```
+
+Check those folders for files of your own first.
+
+## Checks
+
+Pull requests build the macOS and Linux configurations and test that conflicts with a private profile fail. To run the same checks locally:
+
+```bash
+nix flake check
+.github/scripts/check-syntax.sh   # needs bash and Python 3.11+
+```
+
+## License
+
+[MIT](LICENSE). Third-party files, such as the Vim color scheme, keep their own licenses.

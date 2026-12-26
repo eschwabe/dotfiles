@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Parse every shell, JSON and TOML file without running it.
-# Needs bash, zsh, fish and Python 3.11 or newer.
-# In an installed copy, where the repository is ~/.dotfiles, run it as:
-#   GIT_DIR=~/.dotfiles GIT_WORK_TREE=~ ~/.github/scripts/check-syntax.sh
+# Parse every shell script, JSON and TOML file without running it.
+# Needs bash and Python 3.11 or newer.
 set -uo pipefail
 root=$(git rev-parse --show-toplevel) || exit 1
 cd "$root" || exit 1
@@ -16,14 +14,10 @@ check() {
 
 while IFS= read -r file; do
   case "$file" in
-    .config/bash/*|.bashrc|.bash_profile) check bash -n "$file" ;;
-    .config/zsh*/*|.zshrc) check zsh -n "$file" ;;
-    *.fish) check fish -n "$file" ;;
     *.json) check python3 -c 'import json, sys; json.load(open(sys.argv[1]))' "$file" ;;
     *.toml) check python3 -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' "$file" ;;
     *)
       case "$(head -n 1 "$file" | tr -d '\0')" in
-        '#!'*zsh*) check zsh -n "$file" ;;
         '#!'*bash*) check bash -n "$file" ;;
       esac
       ;;

@@ -15,5 +15,25 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - run: sudo apt-get update && sudo apt-get install -y zsh fish
       - run: .github/scripts/check-syntax.sh
+
+  build:
+    name: Build (${{ matrix.host }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: laptop
+            os: macos-latest
+          - host: linux
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - run: nix flake check --print-build-logs
+      - run: nix build --print-build-logs ".#homeConfigurations.${{ matrix.host }}.activationPackage"
+      - name: Parse the Brewfile
+        if: runner.os == 'macOS'
+        run: brew bundle list --all --file=result/home-files/.config/homebrew/Brewfile

@@ -1,0 +1,114 @@
+{
+  config,
+  lib,
+  ...
+}:
+let
+  brew = "${config.dotfiles.homebrew.prefix}/bin/brew";
+
+  aliases = {
+    ls = "ls --color=auto";
+    l = "ls -lFh";
+    la = "ls -lAFh";
+    lr = "ls -tRFh";
+    lt = "ls -ltFh";
+    ll = "ls -l";
+    ldot = "ls -ld .*";
+    lS = "ls -1FSsh";
+    lart = "ls -1Fcart";
+    lrt = "ls -1Fcrt";
+    lsr = "ls -lARFh";
+    lsn = "ls -1";
+    grep = "grep --color=auto";
+    fgrep = "fgrep --color=auto";
+    egrep = "egrep --color=auto";
+    sgrep = "grep -R -n -H -C 5 --exclude-dir={.git,.svn,CVS}";
+    t = "tail -f";
+    dir = "dir --color=auto";
+    vdir = "vdir --color=auto";
+  };
+in
+{
+  options.dotfiles.shell.enable = lib.mkEnableOption "shell settings" // {
+    default = true;
+  };
+
+  config = lib.mkIf config.dotfiles.shell.enable {
+    home.sessionPath = [ "$HOME/.local/bin" ];
+
+    home.file = {
+      ".local/bin/dotfiles-color-test".source = ../config/bin/dotfiles-color-test;
+      ".local/bin/dotfiles-sort-media".source = ../config/bin/dotfiles-sort-media;
+    };
+
+    programs = {
+      zsh = {
+        enable = true;
+        shellAliases = aliases;
+        autosuggestion.enable = true;
+        syntaxHighlighting.enable = true;
+        historySubstringSearch.enable = true;
+
+        # Homebrew puts itself first on PATH. Nix has to come before it, so that
+        # both platforms run the same versions.
+        profileExtra = ''
+          if [[ -x ${brew} ]]; then
+            eval "$(${brew} shellenv)"
+            typeset -U path
+            path=("$HOME/.local/bin" "${config.home.profileDirectory}/bin" $path)
+          fi
+        '';
+
+        initContent = lib.mkMerge [
+          (lib.mkOrder 550 ''
+            [[ -d $HOME/.docker/completions ]] && fpath=("$HOME/.docker/completions" $fpath)
+          '')
+          ''
+            export PYENV_ROOT="$HOME/.pyenv"
+            [[ -d $PYENV_ROOT/bin ]] && path=("$PYENV_ROOT/bin" $path)
+            (( $+commands[pyenv] )) && eval "$(pyenv init - zsh)"
+          ''
+        ];
+      };
+
+      bash = {
+        enable = true;
+        shellAliases = aliases;
+        # macOS ships Bash 3, which rejects some of the default options.
+        shellOptions = [ ];
+        initExtra = ''
+          for option in nocaseglob cdspell autocd globstar; do
+            shopt -s "$option" 2> /dev/null
+          done
+
+          for file in "$HOME"/.profile.d/*.sh; do
+            [ -r "$file" ] && source "$file"
+          done
+          unset option file
+        '';
+      };
+
+      fish = {
+        enable = true;
+        interactiveShellInit = ''
+          if type -q pyenv
+              pyenv init - | source
+          end
+          if test -d ${config.dotfiles.homebrew.prefix}/bin
+              fish_add_path --append ${config.dotfiles.homebrew.prefix}/bin
+          end
+          if test -r $HOME/.config/fish/config.local.fish
+              source $HOME/.config/fish/config.local.fish
+          end
+        '';
+      };
+
+      fzf.enable = true;
+      mise.enable = true;
+      starship = {
+        enable = true;
+        settings = lib.importTOML ../config/starship.toml;
+      };
+    };
+  };
+}
