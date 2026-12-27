@@ -72,6 +72,8 @@ in
         landscapeSnapAreas = ''[5,{"compound":-3},1,{"action":15},2,{"action":2},4,{"compound":-2},6,{"action":13},3,{"action":16},7,{"compound":-4},8,{"action":14}]'';
         launchOnLogin = true;
         subsequentExecutionMode = 3;
+        # The welcome window would overwrite the shortcut settings.
+        wasWelcomeDisplayed = true;
 
         leftHalf = ctrlOptShift 123;
         rightHalf = ctrlOptShift 124;

@@ -25,7 +25,6 @@
           "git.confirmSync" = false;
           "git.openRepositoryInParentFolders" = "never";
           "github.copilot.nextEditSuggestions.enabled" = true;
-          "security.workspace.trust.untrustedFiles" = "open";
         };
       };
     };

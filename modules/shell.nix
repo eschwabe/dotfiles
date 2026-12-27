@@ -130,6 +130,8 @@ in
       fzf.enable = true;
       mise = {
         enable = true;
+        # Keeps config.toml writable, so that `mise use --global` still works.
+        mutableSettings = true;
         globalConfig.tools = {
           python = "3.12";
           rust = "1.100.1";
