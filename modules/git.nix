@@ -17,6 +17,11 @@ in
     programs.git = {
       enable = true;
       lfs.enable = true;
+      # Claude Code otherwise adds these to the ignore file itself.
+      ignores = [
+        "**/.claude/settings.local.json"
+        "**/.claude/.cc-writes/"
+      ];
       settings = {
         alias = {
           br = "branch";
@@ -41,7 +46,6 @@ in
         commit.verbose = true;
         core = {
           editor = lib.mkDefault "code --wait --new-window";
-          excludesfile = "~/.gitignore";
           ignorecase = false;
           legacyheaders = false;
         }

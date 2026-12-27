@@ -4,7 +4,7 @@ Guidance for coding agents working in this repository. Read `README.md` first fo
 
 ## Before changing files
 
-- The repository is public. Keep names, tokens, work settings and machine-specific settings out of it. The git name and email live in `~/.gitconfig.user` on each device.
+- The repository is public. Keep names, tokens, work settings and machine-specific settings out of it. The git name and email live in `~/.config/git/config.local` on each device.
 - `.claude/` holds the owner's personal Claude Code instructions and settings for all projects, not documentation of this repository.
 - Private profiles import `homeModules.default` and `lib.mkHome`. Renaming those, or an option under `dotfiles`, breaks them.
 - New files must be added to git before Nix can see them.
