@@ -59,6 +59,7 @@ in
 
     dotfiles.homebrew = {
       brews = [
+        "duckdb"
         "llm"
         "node"
         "opencode"
