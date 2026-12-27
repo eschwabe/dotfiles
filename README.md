@@ -19,9 +19,9 @@ Git configuration lives in `~/.config/git`. Put your git name and email in `~/.c
 
 ## Make a change
 
-Edit the files here, then run `hms`. To get changes merged on GitHub instead, run `hmu`, which switches the checkout to `master` and pulls first. It keeps uncommitted edits, so they are applied too.
+Edit the files here, then run `nix-home-switch`. To get changes merged on GitHub instead, run `nix-home-update`, which switches the checkout to `master` and pulls first. It keeps uncommitted edits, so they are applied too.
 
-Both aliases work from any folder and expect the checkout in `~/Repos/dotfiles`. Only the configurations in `hosts/` set them, not private profiles. `hms` is short for:
+Both aliases work from any folder and expect the checkout in `~/Repos/dotfiles`. Only the configurations in `hosts/` set them, not private profiles. `nix-home-switch` is short for:
 
 ```bash
 home-manager switch -b backup --flake ~/Repos/dotfiles#macos

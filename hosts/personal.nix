@@ -8,8 +8,8 @@ in
   home.username = "eschwabe";
 
   home.shellAliases = {
-    hms = switch;
-    hmu = "git -C ${checkout} switch master && git -C ${checkout} pull --ff-only && ${switch}";
+    nix-home-switch = switch;
+    nix-home-update = "git -C ${checkout} switch master && git -C ${checkout} pull --ff-only && ${switch}";
   };
 
   # Holds the git name and email, which stay out of this public repository.
