@@ -19,17 +19,17 @@ Git configuration lives in `~/.config/git`. Put your git name and email in `~/.c
 
 ## Make a change
 
-Edit the files here, then run `hms`. It works from any folder and is short for:
+Edit the files here, then run `hms`. To get changes merged on GitHub instead, run `hmu`, which switches the checkout to `master` and pulls first. It keeps uncommitted edits, so they are applied too.
+
+Both aliases work from any folder and expect the checkout in `~/Repos/dotfiles`. Only the configurations in `hosts/` set them, not private profiles. `hms` is short for:
 
 ```bash
 home-manager switch -b backup --flake ~/Repos/dotfiles#macos
 ```
 
-To get changes merged on GitHub, run `hmu`. It switches the checkout to `master`, pulls, then does the same as `hms`. Both aliases expect the checkout in `~/Repos/dotfiles` and are only set by the configurations in `hosts/`, not by private profiles.
-
 On a Mac, this also installs missing apps from the Homebrew list. It never upgrades or removes any. Apps installed any other way, such as VS Code and Claude Code, are managed by hand. To undo a change, run `home-manager switch --rollback`.
 
-To update the Nix packages, run `nix flake update` in the checkout, then `hms`.
+To update the Nix packages, run `nix flake update` and switch again.
 
 ## Layout
 
