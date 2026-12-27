@@ -28,6 +28,19 @@ let
     dir = "dir --color=auto";
     vdir = "vdir --color=auto";
   };
+
+  # Fish puts its saved paths first, which can place Homebrew before Nix.
+  # Otherwise leave PATH alone, so that project environments stay in front.
+  nixBeforeHomebrew = ''
+    set -l nix_index (contains -i -- ${config.home.profileDirectory}/bin $PATH)
+    set -l brew_index (contains -i -- ${config.dotfiles.homebrew.prefix}/bin $PATH)
+    if test -z "$nix_index"; or test -n "$brew_index" -a "$brew_index" -lt "$nix_index"
+        fish_add_path --path --move --prepend \
+            $HOME/.local/bin \
+            ${config.home.profileDirectory}/bin \
+            /nix/var/nix/profiles/default/bin
+    end
+  '';
 in
 {
   options.dotfiles.shell.enable = lib.mkEnableOption "shell settings" // {
@@ -104,18 +117,7 @@ in
 
       fish = {
         enable = true;
-        # Fish puts its saved paths first, which can place Homebrew before Nix.
-        # Otherwise leave PATH alone, so that project environments stay in front.
-        shellInit = ''
-          set -l nix_index (contains -i -- ${config.home.profileDirectory}/bin $PATH)
-          set -l brew_index (contains -i -- ${config.dotfiles.homebrew.prefix}/bin $PATH)
-          if test -z "$nix_index"; or test -n "$brew_index" -a "$brew_index" -lt "$nix_index"
-              fish_add_path --path --move --prepend \
-                  $HOME/.local/bin \
-                  ${config.home.profileDirectory}/bin \
-                  /nix/var/nix/profiles/default/bin
-          end
-        '';
+        shellInit = nixBeforeHomebrew;
         interactiveShellInit = ''
           if test -d ${config.dotfiles.homebrew.prefix}/bin
               fish_add_path --path --append ${config.dotfiles.homebrew.prefix}/bin
@@ -126,6 +128,9 @@ in
           if test -r $HOME/.config/fish/config.local.fish
               source $HOME/.config/fish/config.local.fish
           end
+
+          # The local file can save paths, which rebuilds PATH.
+          ${nixBeforeHomebrew}
         '';
       };
 
