@@ -5,7 +5,7 @@ Personal configuration for macOS and Linux: zsh, bash, fish, Vim, git, SSH, Ghos
 ## Set up a device
 
 1. [Install Nix](https://nixos.org/download/). On a Mac, also [install Homebrew](https://brew.sh).
-2. Clone the repository to a normal folder, such as `~/Repos/dotfiles`.
+2. Clone the repository to `~/Repos/dotfiles`.
 3. From that folder, switch to the configuration. Use `macos` for a Mac or `linux` for Linux:
 
    ```bash
@@ -19,15 +19,17 @@ Git configuration lives in `~/.config/git`. Put your git name and email in `~/.c
 
 ## Make a change
 
-Edit the files here, then run:
+Edit the files here, then run `hms`. It works from any folder and is short for:
 
 ```bash
-home-manager switch --flake .#macos
+home-manager switch -b backup --flake ~/Repos/dotfiles#macos
 ```
+
+To get changes merged on GitHub, run `hmu`. It switches the checkout to `master`, pulls, then does the same as `hms`. Both aliases expect the checkout in `~/Repos/dotfiles` and are only set by the configurations in `hosts/`, not by private profiles.
 
 On a Mac, this also installs missing apps from the Homebrew list. It never upgrades or removes any. Apps installed any other way, such as VS Code and Claude Code, are managed by hand. To undo a change, run `home-manager switch --rollback`.
 
-To update the Nix packages, run `nix flake update` and switch again.
+To update the Nix packages, run `nix flake update` in the checkout, then `hms`.
 
 ## Layout
 
