@@ -1,141 +1,79 @@
-#!/usr/bin/env bash
-# Custom Claude Code status line script
-# Format: 🤖 Model | 📂 dir | branch ✓ | ctx%
+#!/bin/bash
+# Claude Code status line: forwards session data to Orca, then prints a
+# Starship-style line plus model and context usage.
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+input=$(cat)
 
-set -uo pipefail
+# Orca feed (backgrounded so it never delays the display)
+orca="$HOME/.claude/statusline-orca.sh"
+if [ -r "$orca" ]; then
+  printf '%s' "$input" | /bin/sh "$orca" >/dev/null 2>&1 &
+fi
 
-# Capture stdin first (pipe provides JSON)
-INPUT=$(cat)
-
-# Initialize all variables (protect against set -u with partial reads)
-model_id="" model_name="" dir="" used_pct="" remaining_pct="" ctx_input_tokens="" ctx_window_size="" session_id=""
-
-# Extract all needed fields in one jq call
-{
-  read -r model_id
-  read -r model_name
-  read -r dir
-  read -r used_pct
-  read -r remaining_pct
-  read -r ctx_input_tokens
-  read -r ctx_window_size
-  read -r session_id
-} < <(
-  echo "$INPUT" | jq -r '
-    (.model.id // ""),
+{ IFS= read -r dir; IFS= read -r model; IFS= read -r pct; IFS= read -r tokens; } < <(
+  settings="$HOME/.claude/settings.json"
+  jq empty "$settings" 2>/dev/null || settings=/dev/null
+  printf '%s' "$input" | jq -r --slurpfile settings "$settings" '
+    def h: if . >= 999500 then "\(. / 100000 | round / 10)M"
+           elif . >= 1000 then "\(. / 1000 | round)k" else tostring end;
+    # Parse 400000, "400000", "400k" or "1M"; anything else (e.g. "auto") is null
+    def n: tostring | ascii_downcase
+           | (capture("^(?<d>[0-9.]+)(?<s>[km]?)$")
+              | (.d | tonumber) * ({k: 1000, m: 1000000}[.s] // 1)) // null;
+    (.workspace.current_dir // .cwd // ""),
     (.model.display_name // ""),
-    (.workspace.current_dir // ""),
-    (.context_window.used_percentage // ""),
-    (.context_window.remaining_percentage // ""),
-    ((.context_window.current_usage.input_tokens // 0)
-      + (.context_window.current_usage.cache_creation_input_tokens // 0)
-      + (.context_window.current_usage.cache_read_input_tokens // 0)
-      | if . == 0 then "" else . end),
-    (.context_window.context_window_size // ""),
-    (.session_id // "")
-  ' 2>/dev/null
-)
+    (.context_window.used_percentage // "" | if type == "number" then floor else . end),
+    # Tokens used / auto-compact limit, which is what used_percentage is based
+    # on. The limit is not in the input, so take it from the environment or user
+    # settings, else the 400k default. Show the full window instead when only
+    # that agrees with used_percentage (e.g. auto-compact is off).
+    ((.model.id // "" | sub("\\[1m\\]$"; "")) as $id
+     | .context_window as $c | $c.current_usage as $u | $c.context_window_size as $size
+     | if $u and $size then
+         (($u.input_tokens // 0) + ($u.cache_creation_input_tokens // 0)
+          + ($u.cache_read_input_tokens // 0)) as $t
+         | ($settings[0] // {}) as $s
+         | ([env.CLAUDE_CODE_AUTO_COMPACT_WINDOW, $s.modelSettings[$id].autoCompactWindow,
+             $s.autoCompactWindow | values] | first | n // 400000) as $w
+         | ([$w, $size] | min) as $limit
+         | def fits($max): ($t * 100 / $max - ($c.used_percentage // 0)) | fabs <= 1;
+           (if (fits($limit) | not) and fits($size) then $size else $limit end) as $max
+         | "\($t | h)/\($max | h)"
+       else "" end)' 2>/dev/null)
+[ -n "$dir" ] && cd "$dir" 2>/dev/null
 
-# ANSI color codes
-cyan='\033[36m'
-blue='\033[34m'
-magenta='\033[35m'
-green='\033[32m'
-yellow='\033[33m'
-red='\033[31m'
-dim='\033[2m'
-reset='\033[0m'
+# Render with Starship itself, so ~/.config/starship.toml changes carry over
+unset STARSHIP_SHELL
+dim=$'\033[2m' reset=$'\033[0m'
+sep=" ${dim}│${reset} "
+trim() { local s=${1//$'\n'/}; printf '%s' "${s%"${s##*[! ]}"}"; }
 
-sep="${dim}|${reset}"
-
-# --- Model segment ---
-short_model="$model_name"
-short_model="${short_model#Claude }"   # strip leading "Claude "
-model_seg="🤖 ${cyan}${short_model}${reset}"
-
-# --- Directory segment: basename, truncated to 20 chars ---
-dir_name="$(basename "$dir")"
-if (( ${#dir_name} > 20 )); then
-  dir_name="${dir_name:0:17}..."
-fi
-dir_seg="📂 ${blue}${dir_name}${reset}"
-
-# --- Git segment (cached, 5s TTL) ---
-git_seg=""
-if [[ -n "$dir" ]] && git -C "$dir" rev-parse --is-inside-work-tree &>/dev/null 2>&1; then
-  cache_file="/tmp/statusline-git-cache-${session_id:-$$}"
-  now=$(date +%s)
-  use_cache=false
-
-  if [[ -f "$cache_file" ]]; then
-    cache_age=$(( now - $(stat -f %m "$cache_file" 2>/dev/null || echo 0) ))
-    if (( cache_age < 5 )); then
-      use_cache=true
-    fi
-  fi
-
-  if $use_cache; then
-    git_seg=$(cat "$cache_file")
-  else
-    branch=$(git -C "$dir" symbolic-ref --short HEAD 2>/dev/null \
-             || git -C "$dir" rev-parse --short HEAD 2>/dev/null \
-             || echo "")
-    staged=$(git -C "$dir" diff --cached --numstat 2>/dev/null | wc -l | tr -d ' ')
-    modified=$(git -C "$dir" diff --numstat 2>/dev/null | wc -l | tr -d ' ')
-
-    if [[ -n "$branch" ]]; then
-      git_seg=" ${magenta}${branch}${reset}"
-      if (( staged > 0 )); then
-        git_seg="${git_seg} ${green}+${staged}${reset}"
-      fi
-      if (( modified > 0 )); then
-        git_seg="${git_seg} ${yellow}~${modified}${reset}"
-      fi
-      if (( staged == 0 && modified == 0 )); then
-        git_seg="${git_seg} ${green}✓${reset}"
-      fi
-    fi
-
-    # Write to cache (with ANSI codes)
-    printf '%b' "$git_seg" > "$cache_file"
-  fi
+if command -v starship >/dev/null; then
+  out=$(trim "$(starship module directory 2>/dev/null)")
+  git=
+  for m in git_branch git_state git_status; do
+    part=$(trim "$(starship module "$m" 2>/dev/null)")
+    [ "$m" = git_branch ] && part=${part#on }  # separator replaces Starship's "on"
+    [ -n "$part" ] && git+="${git:+ }$part"
+  done
+  [ -n "$git" ] && out+="$sep$git"
+else
+  out="${PWD/#$HOME/~}"
 fi
 
-# --- Context segment: show remaining % with color and ⚡ ---
-ctx_seg=""
-if [[ -n "$used_pct" && "$used_pct" != "null" ]]; then
-  used_int=${used_pct%.*}   # truncate to integer
-  used_int=${used_int:-0}
+[ -n "$model" ] && out+="$sep"$'\033[36m'"$model$reset"
 
-  if (( used_int >= 90 )); then
-    pct_color="$red"
-  elif (( used_int >= 70 )); then
-    pct_color="$yellow"
-  else
-    pct_color="$green"
-  fi
-
-  # Format token counts as compact "Xk/Yk"
-  token_info=""
-  if [[ -n "$ctx_input_tokens" && "$ctx_input_tokens" != "null" && -n "$ctx_window_size" && "$ctx_window_size" != "null" ]]; then
-    used_k=$(( ctx_input_tokens / 1000 ))
-    total_k=$(( ctx_window_size / 1000 ))
-    [[ $used_k -eq 0 ]] && used_label="<1k" || used_label="${used_k}k"
-    token_info=" ${dim}(${used_label}/${total_k}k)${reset}"
-  fi
-
-  ctx_seg="⚡ ${pct_color}${used_int}%${reset}${token_info}"
+# Context meter: ▰▰▰▰▱▱▱▱▱▱ 42% 84k/200k
+if [ -n "$pct" ]; then
+  color=$'\033[32m'
+  [ "$pct" -ge 50 ] && color=$'\033[33m'
+  [ "$pct" -ge 80 ] && color=$'\033[31m'
+  filled=$(( (pct + 5) / 10 ))
+  [ "$filled" -gt 10 ] && filled=10
+  full= empty=
+  for ((i = 0; i < 10; i++)); do
+    if [ "$i" -lt "$filled" ]; then full+=▰; else empty+=▱; fi
+  done
+  out+="$sep$color$full$reset$dim$empty$reset $color$pct%$reset${tokens:+ $dim$tokens$reset}"
 fi
-
-# --- Assemble output ---
-output="${model_seg} ${sep} ${dir_seg}"
-
-if [[ -n "$git_seg" ]]; then
-  output="${output} ${sep}${git_seg}"
-fi
-
-if [[ -n "$ctx_seg" ]]; then
-  output="${output} ${sep} ${ctx_seg}"
-fi
-
-printf '%b' "$output"
+printf '%s\n' "$out"
