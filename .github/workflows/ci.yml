@@ -39,3 +39,6 @@ jobs:
       - name: Parse the Brewfile
         if: runner.os == 'macOS'
         run: brew bundle list --all --file=result/home-files/.config/homebrew/Brewfile
+      - name: Parse .bashrc with the Bash that macOS ships
+        if: runner.os == 'macOS'
+        run: /bin/bash -n result/home-files/.bashrc

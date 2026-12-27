@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 let
@@ -79,8 +80,10 @@ in
       bash = {
         enable = true;
         shellAliases = aliases;
-        # macOS ships Bash 3, which rejects some of the default options.
+        # macOS ships Bash 3, which rejects some of the default options
+        # and the completion loader.
         shellOptions = [ ];
+        enableCompletion = lib.mkDefault (!pkgs.stdenv.hostPlatform.isDarwin);
         initExtra = ''
           for option in nocaseglob cdspell autocd globstar; do
             shopt -s "$option" 2> /dev/null
@@ -95,12 +98,19 @@ in
 
       fish = {
         enable = true;
+        # Saved fish paths go ahead of PATH, so put Nix before Homebrew again.
+        shellInit = ''
+          fish_add_path --path --move --prepend \
+              $HOME/.local/bin \
+              ${config.home.profileDirectory}/bin \
+              /nix/var/nix/profiles/default/bin
+        '';
         interactiveShellInit = ''
           if type -q pyenv
               pyenv init - | source
           end
           if test -d ${config.dotfiles.homebrew.prefix}/bin
-              fish_add_path --append ${config.dotfiles.homebrew.prefix}/bin
+              fish_add_path --path --append ${config.dotfiles.homebrew.prefix}/bin
           end
           if test -r $HOME/.config/fish/config.local.fish
               source $HOME/.config/fish/config.local.fish
