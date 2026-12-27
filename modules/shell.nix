@@ -1,0 +1,145 @@
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  brew = "${config.dotfiles.homebrew.prefix}/bin/brew";
+
+  aliases = {
+    ls = "ls --color=auto";
+    l = "ls -lFh";
+    la = "ls -lAFh";
+    lr = "ls -tRFh";
+    lt = "ls -ltFh";
+    ll = "ls -l";
+    ldot = "ls -ld .*";
+    lS = "ls -1FSsh";
+    lart = "ls -1Fcart";
+    lrt = "ls -1Fcrt";
+    lsr = "ls -lARFh";
+    lsn = "ls -1";
+    grep = "grep --color=auto";
+    fgrep = "fgrep --color=auto";
+    egrep = "egrep --color=auto";
+    sgrep = "grep -R -n -H -C 5 --exclude-dir={.git,.svn,CVS}";
+    t = "tail -f";
+    dir = "dir --color=auto";
+    vdir = "vdir --color=auto";
+  };
+
+  # Fish puts its saved paths first, which can place Homebrew before Nix.
+  # Otherwise leave PATH alone, so that project environments stay in front.
+  nixBeforeHomebrew = ''
+    set -l nix_index (contains -i -- ${config.home.profileDirectory}/bin $PATH)
+    set -l brew_index (contains -i -- ${config.dotfiles.homebrew.prefix}/bin $PATH)
+    if test -z "$nix_index"; or test -n "$brew_index" -a "$brew_index" -lt "$nix_index"
+        fish_add_path --path --move --prepend \
+            $HOME/.local/bin \
+            ${config.home.profileDirectory}/bin \
+            /nix/var/nix/profiles/default/bin
+    end
+  '';
+in
+{
+  options.dotfiles.shell.enable = lib.mkEnableOption "shell settings" // {
+    default = true;
+  };
+
+  config = lib.mkIf config.dotfiles.shell.enable {
+    home.sessionPath = [ "$HOME/.local/bin" ];
+
+    home.file = {
+      ".local/bin/dotfiles-color-test".source = ../config/bin/dotfiles-color-test;
+      ".local/bin/dotfiles-sort-media".source = ../config/bin/dotfiles-sort-media;
+    };
+
+    programs = {
+      zsh = {
+        enable = true;
+        shellAliases = aliases;
+        autosuggestion.enable = true;
+        syntaxHighlighting.enable = true;
+        historySubstringSearch.enable = true;
+
+        # Homebrew puts itself first on PATH. Nix has to come before it, so that
+        # both platforms run the same versions.
+        profileExtra = ''
+          if [[ -x ${brew} ]]; then
+            eval "$(${brew} shellenv)"
+            typeset -U path
+            path=("$HOME/.local/bin" "${config.home.profileDirectory}/bin" $path)
+          fi
+        '';
+
+        initContent = lib.mkMerge [
+          (lib.mkOrder 550 ''
+            [[ -d $HOME/.docker/completions ]] && fpath=("$HOME/.docker/completions" $fpath)
+          '')
+          ''
+            export PYENV_ROOT="$HOME/.pyenv"
+            [[ -d $PYENV_ROOT/bin ]] && path=("$PYENV_ROOT/bin" $path)
+            (( $+commands[pyenv] )) && eval "$(pyenv init - zsh)"
+
+            for file in "$HOME"/.profile.d/*.sh(N); do
+              source "$file"
+            done
+            unset file
+          ''
+        ];
+      };
+
+      bash = {
+        enable = true;
+        shellAliases = aliases;
+        # macOS ships Bash 3, which rejects some of the default options
+        # and the completion loader.
+        shellOptions = [ ];
+        profileExtra = ''
+          if [[ -x ${brew} ]]; then
+            eval "$(${brew} shellenv)"
+            export PATH="$HOME/.local/bin:${config.home.profileDirectory}/bin:$PATH"
+          fi
+        '';
+        enableCompletion = lib.mkDefault (!pkgs.stdenv.hostPlatform.isDarwin);
+        initExtra = ''
+          for option in histappend nocaseglob cdspell autocd globstar; do
+            shopt -s "$option" 2> /dev/null
+          done
+
+          for file in "$HOME"/.profile.d/*.sh; do
+            [ -r "$file" ] && source "$file"
+          done
+          unset option file
+        '';
+      };
+
+      fish = {
+        enable = true;
+        shellInit = nixBeforeHomebrew;
+        interactiveShellInit = ''
+          if test -d ${config.dotfiles.homebrew.prefix}/bin
+              fish_add_path --path --append ${config.dotfiles.homebrew.prefix}/bin
+          end
+          if type -q pyenv
+              pyenv init - | source
+          end
+          if test -r $HOME/.config/fish/config.local.fish
+              source $HOME/.config/fish/config.local.fish
+          end
+
+          # The local file can save paths, which rebuilds PATH.
+          ${nixBeforeHomebrew}
+        '';
+      };
+
+      fzf.enable = true;
+      mise.enable = true;
+      starship = {
+        enable = true;
+        settings = lib.importTOML ../config/starship.toml;
+      };
+    };
+  };
+}
