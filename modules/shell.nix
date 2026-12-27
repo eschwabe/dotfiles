@@ -130,7 +130,8 @@ in
       fzf.enable = true;
       mise = {
         enable = true;
-        # Keeps config.toml writable, so that `mise use --global` still works.
+        # Keeps config.toml writable, so that `mise use --global` works for tools
+        # not listed here.
         mutableSettings = true;
         globalConfig = {
           tools = {
