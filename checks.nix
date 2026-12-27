@@ -37,6 +37,16 @@ in
     dotfiles.homebrew.brews = [ "ripgrep" ];
   };
 
+  rejects-homebrew-name-for-nix-tool = mustFail "homebrew-name-for-nix-tool" {
+    dotfiles.homebrew.enable = lib.mkForce true;
+    dotfiles.homebrew.brews = [ "grep" ];
+  };
+
+  rejects-nix-and-cask-duplicate = mustFail "nix-and-cask-duplicate" {
+    dotfiles.homebrew.enable = lib.mkForce true;
+    home.packages = [ pkgs.git-credential-manager ];
+  };
+
   rejects-replaced-file = pkgs.testers.testBuildFailure (
     (profile { home.file.".zshrc".text = "replaced"; }).config.home-files
   );

@@ -26,7 +26,12 @@ let
     )
   );
 
-  duplicates = lib.intersectLists cfg.brews (lib.unique (map lib.getName config.home.packages));
+  # Homebrew sometimes names a tool after its command, such as grep for gnugrep.
+  nixNames = lib.concatMap (
+    package:
+    [ (lib.getName package) ] ++ lib.optional (package ? meta.mainProgram) package.meta.mainProgram
+  ) config.home.packages;
+  duplicates = lib.intersectLists (cfg.brews ++ cfg.casks) (lib.unique nixNames);
 in
 {
   options.dotfiles.homebrew = {
@@ -80,7 +85,7 @@ in
         warnEcho "Homebrew is not installed in ${cfg.prefix}, so its apps were skipped"
       elif ! run env PATH="${cfg.prefix}/bin:/usr/bin:/bin:/usr/sbin:/sbin" HOMEBREW_NO_AUTO_UPDATE=1 \
         ${cfg.prefix}/bin/brew bundle install --no-upgrade --file=${brewfile}; then
-        warnEcho "Some Homebrew apps were not installed. Run 'brew bundle --global' to retry"
+        warnEcho "Some Homebrew apps were not installed. Run 'brew bundle install --global --no-upgrade' to retry"
       fi
     '';
   };

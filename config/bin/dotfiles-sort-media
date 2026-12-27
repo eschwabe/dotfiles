@@ -100,10 +100,11 @@ get_media_date() {
     fi
     
     if [[ -z "$date" ]]; then
-        # Fall back to earlier of file birth time or modification time (macOS)
+        # Fall back to earlier of file birth time or modification time. Needs the
+        # macOS stat, because the GNU version uses different options.
         local birth_date mod_date
-        birth_date=$(stat -f "%SB" -t "%Y-%m-%d" "$file" 2>/dev/null)
-        mod_date=$(stat -f "%Sm" -t "%Y-%m-%d" "$file" 2>/dev/null)
+        birth_date=$(/usr/bin/stat -f "%SB" -t "%Y-%m-%d" "$file" 2>/dev/null)
+        mod_date=$(/usr/bin/stat -f "%Sm" -t "%Y-%m-%d" "$file" 2>/dev/null)
         
         if [[ -n "$birth_date" && -n "$mod_date" ]]; then
             # Compare dates and use the earlier one
@@ -130,8 +131,8 @@ files_are_identical() {
     
     # First check: compare file sizes (fast)
     local size1 size2
-    size1=$(stat -f "%z" "$file1" 2>/dev/null)
-    size2=$(stat -f "%z" "$file2" 2>/dev/null)
+    size1=$(/usr/bin/stat -f "%z" "$file1" 2>/dev/null)
+    size2=$(/usr/bin/stat -f "%z" "$file2" 2>/dev/null)
     
     if [[ "$size1" != "$size2" ]]; then
         return 1  # Different sizes, not identical
