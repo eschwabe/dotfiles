@@ -20,6 +20,7 @@
       gnugrep
       gnupg
       imagemagick
+      jq
       moreutils
       ncdu
       p7zip

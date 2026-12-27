@@ -34,7 +34,7 @@ To update the Nix packages, run `nix flake update` and switch again.
 - `modules/`: shared settings, one file per topic. Each topic can be turned off, for example with `dotfiles.securityTools.enable = false`.
 - `hosts/`: settings for one device.
 - `config/`: files kept in their own format.
-- `.claude/`: Claude Code settings and personal instructions.
+- `.claude/`: Claude Code settings and personal instructions. Each switch resets the settings listed there, including the permission lists, and keeps any others on the device. Copy changes you want to keep into the repository first.
 - `templates/private-profile/`: starting point for a private profile.
 
 Machine-specific shell settings can go in `~/.profile.d/*.sh` for zsh and bash, or `~/.config/fish/config.local.fish` for fish.
