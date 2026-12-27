@@ -54,7 +54,6 @@ in
 
     dotfiles.homebrew = {
       brews = [
-        "aider"
         "llm"
         "opencode"
       ];
@@ -68,8 +67,6 @@ in
         "linearmouse"
         "maccy"
         "rectangle"
-        "topnotch"
-        "utm"
       ];
     };
 
