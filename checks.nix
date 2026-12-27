@@ -24,26 +24,34 @@ let
     pkgs.runCommand "rejects-${name}" { } (
       if result.success then "echo 'The build accepted a conflict: ${name}' >&2; exit 1" else "touch $out"
     );
+
+  # Without the security tools, whose Linux and Mac lists overlap.
+  withHomebrew = {
+    dotfiles.homebrew.enable = lib.mkForce true;
+    dotfiles.securityTools.enable = false;
+  };
 in
 {
   private-profile = combined.activationPackage;
+
+  accepts-homebrew = (profile withHomebrew).activationPackage;
 
   rejects-different-values = mustFail "different-values" {
     programs.git.settings.push.default = "current";
   };
 
   rejects-nix-and-homebrew-duplicate = mustFail "nix-and-homebrew-duplicate" {
-    dotfiles.homebrew.enable = lib.mkForce true;
+    imports = [ withHomebrew ];
     dotfiles.homebrew.brews = [ "ripgrep" ];
   };
 
   rejects-homebrew-name-for-nix-tool = mustFail "homebrew-name-for-nix-tool" {
-    dotfiles.homebrew.enable = lib.mkForce true;
+    imports = [ withHomebrew ];
     dotfiles.homebrew.brews = [ "grep" ];
   };
 
   rejects-nix-and-cask-duplicate = mustFail "nix-and-cask-duplicate" {
-    dotfiles.homebrew.enable = lib.mkForce true;
+    imports = [ withHomebrew ];
     home.packages = [ pkgs.git-credential-manager ];
   };
 
