@@ -78,3 +78,6 @@
 	autoSquash = true
 	autoStash = true
 	updateRefs = true
+[hook "protect-default-branch"]
+	event = pre-push
+	command = ~/.local/bin/dotfiles-protect-default-branch

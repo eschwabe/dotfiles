@@ -22,6 +22,9 @@ Bash sources any `~/.profile.d/*.sh` file at login, so machine-specific settings
 
 Executable scripts may be added to `$HOME/.local/bin`.
 
+## Direct pushes
+A git hook stops pushes to the default branch of my own GitHub repositories, so that changes go through a pull request. It needs Git 2.54 or later (older versions ignore it) and runs alongside each repository's own hooks. `git push --no-verify` skips it.
+
 ## Checks
 Pull requests run syntax checks on the shell files and validate the JSON and TOML settings.
 

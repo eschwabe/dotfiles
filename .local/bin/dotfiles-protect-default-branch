@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Git pre-push hook: stop direct pushes to the default branch of my GitHub
+# repositories, so that changes go through a pull request. GitHub only enforces
+# this on private repositories with a paid plan.
+# Skip it for one push with: git push --no-verify
+remote=$1
+url=$2
+
+shopt -s nocasematch
+mine='^([a-z+]+://)?([^/@]+@)?(ssh\.|www\.)?github\.com(:[0-9]+)?[:/]/?eschwabe/'
+[[ $url =~ $mine ]] || exit 0
+# Wikis have no pull requests.
+[[ $url =~ \.wiki(\.git)?/?$ ]] && exit 0
+shopt -u nocasematch
+
+# The recorded default branch can be out of date, so main and master are always
+# protected too. It is missing when pushing to a URL or before the first fetch.
+head=$(git symbolic-ref --quiet "refs/remotes/$remote/HEAD" 2>/dev/null)
+default=${head#"refs/remotes/$remote/"}
+if [ -z "$default" ]; then
+  default=$(git ls-remote --symref "$url" HEAD 2>/dev/null |
+    sed -n 's#^ref: refs/heads/\(.*\)[[:space:]]HEAD$#\1#p')
+fi
+
+while read -r _ _ remote_ref remote_oid; do
+  # An all-zero ID means the branch isn't on GitHub yet: let a new repository's
+  # first push through.
+  [[ $remote_oid =~ ^0+$ ]] && continue
+  branch=${remote_ref#refs/heads/}
+  case "$branch" in
+    main | master | "$default")
+      echo "Direct push to '$branch' blocked. Push a branch and open a pull request." >&2
+      exit 1
+      ;;
+  esac
+done
