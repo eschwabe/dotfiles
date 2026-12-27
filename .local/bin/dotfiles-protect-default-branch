@@ -22,7 +22,12 @@ if [ -z "$default" ]; then
     sed -n 's#^ref: refs/heads/\(.*\)[[:space:]]HEAD$#\1#p')
 fi
 
-while read -r _ _ remote_ref remote_oid; do
+while read -r line; do
+  # The first field is the source as typed, which can contain spaces, so read
+  # the destination branch and its current commit from the end.
+  remote_oid=${line##* }
+  line=${line% *}
+  remote_ref=${line##* }
   # An all-zero ID means the branch isn't on GitHub yet: let a new repository's
   # first push through.
   [[ $remote_oid =~ ^0+$ ]] && continue
