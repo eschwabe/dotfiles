@@ -15,7 +15,7 @@ Personal configuration for macOS and Linux: zsh, bash, fish, Vim, git, SSH, Ghos
 
 Files already in the way are renamed to end in `.backup`. Check `~/.zprofile.backup` and `~/.zshenv.backup` for lines you still need.
 
-Put your git name and email in `~/.gitconfig.user`. If there is a `~/.gitconfig`, move it away, because git lets it override these settings. Settings that belong to one device, such as a credential helper, can go in `~/.gitconfig.user` too.
+Git configuration lives in `~/.config/git`. Put your git name and email in `~/.config/git/config.local`, along with settings that belong to one device, such as a credential helper. If there is a `~/.gitconfig`, move it away, because git lets it override these settings. Global ignore patterns go in `modules/git.nix`, not `~/.gitignore`.
 
 ## Make a change
 
