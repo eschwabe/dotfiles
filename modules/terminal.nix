@@ -26,7 +26,11 @@
         click-repeat-interval = 500;
         auto-update-channel = "stable";
       }
-      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin { command = "/bin/zsh"; };
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+        command = "/bin/zsh";
+        font-thicken = true;
+        font-thicken-strength = 1;
+      };
     };
   };
 }

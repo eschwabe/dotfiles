@@ -15,7 +15,7 @@ Personal configuration for macOS and Linux: zsh, bash, fish, Vim, git, SSH, Ghos
 
 Files already in the way are renamed to end in `.backup`. Check `~/.zprofile.backup` and `~/.zshenv.backup` for lines you still need.
 
-Put your git name and email in `~/.gitconfig.user`. If there is a `~/.gitconfig`, move it away, because git lets it override these settings.
+Put your git name and email in `~/.gitconfig.user`. If there is a `~/.gitconfig`, move it away, because git lets it override these settings. Settings that belong to one device, such as a credential helper, can go in `~/.gitconfig.user` too.
 
 ## Make a change
 
@@ -37,7 +37,7 @@ To update the Nix packages, run `nix flake update` and switch again.
 - `.claude/`: Claude Code settings and personal instructions.
 - `templates/private-profile/`: starting point for a private profile.
 
-Machine-specific shell settings can go in `~/.profile.d/*.sh` for bash or `~/.config/fish/config.local.fish` for fish.
+Machine-specific shell settings can go in `~/.profile.d/*.sh` for zsh and bash, or `~/.config/fish/config.local.fish` for fish.
 
 ## Private profiles
 

@@ -67,6 +67,11 @@ in
             export PYENV_ROOT="$HOME/.pyenv"
             [[ -d $PYENV_ROOT/bin ]] && path=("$PYENV_ROOT/bin" $path)
             (( $+commands[pyenv] )) && eval "$(pyenv init - zsh)"
+
+            for file in "$HOME"/.profile.d/*.sh(N); do
+              source "$file"
+            done
+            unset file
           ''
         ];
       };

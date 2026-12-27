@@ -44,6 +44,11 @@ in
           excludesfile = "~/.gitignore";
           ignorecase = false;
           legacyheaders = false;
+        }
+        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+          # The Nix build of git uses its own ssh, which can't read passphrases
+          # from the macOS keychain.
+          sshCommand = lib.mkDefault "/usr/bin/ssh";
         };
         credential = {
           "https://dev.azure.com".useHttpPath = true;
