@@ -25,7 +25,7 @@ Edit the files here, then run:
 home-manager switch --flake .#macos
 ```
 
-On a Mac, this also installs missing apps from the Homebrew list. It never upgrades or removes any. Apps installed any other way, such as VS Code and Claude Code, are managed by hand. To undo a change, run `home-manager switch --rollback`.
+On a Mac, this also installs missing apps from the Homebrew list, without upgrading or removing any, and resets the Mac, Rectangle and VS Code settings listed in `modules/` to the values there. Other settings are left alone. Restart the Dock, Finder or Rectangle, or sign out, to apply changed Mac settings. Apps installed any other way, such as VS Code and Claude Code, are managed by hand. To undo a change, run `home-manager switch --rollback`. That doesn't restore earlier Mac or VS Code settings.
 
 To update the Nix packages, run `nix flake update` and switch again.
 

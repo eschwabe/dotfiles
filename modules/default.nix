@@ -5,11 +5,13 @@
     ./editor.nix
     ./git.nix
     ./homebrew.nix
+    ./macos.nix
     ./packages.nix
     ./security-tools.nix
     ./shell.nix
     ./ssh.nix
     ./terminal.nix
+    ./vscode.nix
   ];
 
   home.stateVersion = lib.mkDefault "26.11";

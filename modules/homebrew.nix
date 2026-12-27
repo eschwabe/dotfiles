@@ -60,6 +60,7 @@ in
     dotfiles.homebrew = {
       brews = [
         "llm"
+        "node"
         "opencode"
       ];
       casks = [
