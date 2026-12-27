@@ -56,14 +56,12 @@ Only one Home Manager configuration can be active for a user account, so switch 
 
 ## Move from the old checkout
 
-Earlier versions were a bare repository in `~/.dotfiles`, checked out over the home directory. Set up the device as above, then remove what the old version left behind:
+Earlier versions were a bare repository in `~/.dotfiles`, checked out over the home directory. Set up the device as above. Then check the folders below for files of your own, and `~/.dotfiles` for uncommitted or unpushed work, because this deletes them:
 
 ```bash
 rm -rf ~/.dotfiles ~/.config/zsh ~/.config/zsh-disabled ~/.config/zsh-themes ~/.config/bash
 rm -f ~/.gitconfig.settings ~/.gitconfig.example ~/.local/bin/dotfiles-{brew,gitconfig}-init ~/.config/fish/functions/dotfiles.fish
 ```
-
-Check those folders for files of your own first.
 
 ## Checks
 

@@ -83,9 +83,15 @@ in
         # macOS ships Bash 3, which rejects some of the default options
         # and the completion loader.
         shellOptions = [ ];
+        profileExtra = ''
+          if [[ -x ${brew} ]]; then
+            eval "$(${brew} shellenv)"
+            export PATH="$HOME/.local/bin:${config.home.profileDirectory}/bin:$PATH"
+          fi
+        '';
         enableCompletion = lib.mkDefault (!pkgs.stdenv.hostPlatform.isDarwin);
         initExtra = ''
-          for option in nocaseglob cdspell autocd globstar; do
+          for option in histappend nocaseglob cdspell autocd globstar; do
             shopt -s "$option" 2> /dev/null
           done
 
@@ -98,19 +104,24 @@ in
 
       fish = {
         enable = true;
-        # Saved fish paths go ahead of PATH, so put Nix before Homebrew again.
+        # Fish puts its saved paths first, which can place Homebrew before Nix.
+        # Otherwise leave PATH alone, so that project environments stay in front.
         shellInit = ''
-          fish_add_path --path --move --prepend \
-              $HOME/.local/bin \
-              ${config.home.profileDirectory}/bin \
-              /nix/var/nix/profiles/default/bin
+          set -l nix_index (contains -i -- ${config.home.profileDirectory}/bin $PATH)
+          set -l brew_index (contains -i -- ${config.dotfiles.homebrew.prefix}/bin $PATH)
+          if test -z "$nix_index"; or test -n "$brew_index" -a "$brew_index" -lt "$nix_index"
+              fish_add_path --path --move --prepend \
+                  $HOME/.local/bin \
+                  ${config.home.profileDirectory}/bin \
+                  /nix/var/nix/profiles/default/bin
+          end
         '';
         interactiveShellInit = ''
-          if type -q pyenv
-              pyenv init - | source
-          end
           if test -d ${config.dotfiles.homebrew.prefix}/bin
               fish_add_path --path --append ${config.dotfiles.homebrew.prefix}/bin
+          end
+          if type -q pyenv
+              pyenv init - | source
           end
           if test -r $HOME/.config/fish/config.local.fish
               source $HOME/.config/fish/config.local.fish

@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   options.dotfiles.claude.enable = lib.mkEnableOption "Claude Code settings" // {
     default = true;
@@ -14,6 +19,12 @@
       settings = lib.importJSON ../.claude/settings.json;
       context = builtins.readFile ../.claude/CLAUDE.md;
     };
+
+    # Claude Code's sandbox needs these on Linux.
+    home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+      pkgs.bubblewrap
+      pkgs.socat
+    ];
 
     home.file.".claude/statusline.sh" = {
       source = ../.claude/statusline.sh;
