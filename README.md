@@ -6,11 +6,11 @@ Personal configuration for macOS and Linux: zsh, bash, fish, Vim, git, SSH, Ghos
 
 1. [Install Nix](https://nixos.org/download/). On a Mac, also [install Homebrew](https://brew.sh).
 2. Clone the repository to a normal folder, such as `~/Repos/dotfiles`.
-3. From that folder, switch to the configuration. Use `laptop` for the Mac or `linux` for Linux:
+3. From that folder, switch to the configuration. Use `macos` for a Mac or `linux` for Linux:
 
    ```bash
    nix --extra-experimental-features 'nix-command flakes' run \
-     github:nix-community/home-manager/release-26.11 -- switch -b backup --flake .#laptop
+     github:nix-community/home-manager/release-26.11 -- switch -b backup --flake .#macos
    ```
 
 Files already in the way are renamed to end in `.backup`. Check `~/.zprofile.backup` and `~/.zshenv.backup` for lines you still need.
@@ -22,7 +22,7 @@ Put your git name and email in `~/.gitconfig.user`. If there is a `~/.gitconfig`
 Edit the files here, then run:
 
 ```bash
-home-manager switch --flake .#laptop
+home-manager switch --flake .#macos
 ```
 
 On a Mac, this also installs missing apps from the Homebrew list. It never upgrades or removes any. Apps installed any other way, such as VS Code and Claude Code, are managed by hand. To undo a change, run `home-manager switch --rollback`.

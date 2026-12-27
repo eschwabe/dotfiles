@@ -22,7 +22,7 @@ Guidance for coding agents working in this repository. Read `README.md` first fo
 ```bash
 nix flake check
 nix build --no-link .#homeConfigurations.linux.activationPackage
-nix eval --raw .#homeConfigurations.laptop.activationPackage.drvPath   # evaluates on Linux too
+nix eval --raw .#homeConfigurations.macos.activationPackage.drvPath   # evaluates on Linux too
 nix fmt -- $(git ls-files '*.nix')
 .github/scripts/check-syntax.sh
 ```

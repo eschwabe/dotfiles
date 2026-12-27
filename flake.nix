@@ -37,9 +37,9 @@
       lib = { inherit mkHome; };
 
       homeConfigurations = {
-        laptop = mkHome {
+        macos = mkHome {
           system = "aarch64-darwin";
-          modules = [ ./hosts/laptop.nix ];
+          modules = [ ./hosts/macos.nix ];
         };
         linux = mkHome {
           system = "x86_64-linux";
