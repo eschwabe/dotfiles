@@ -135,10 +135,10 @@ in
         mutableSettings = true;
         globalConfig = {
           tools = {
-            python = "3.12";
-            rust = "1.100.1";
+            python = "latest";
+            rust = "latest";
           };
-          # Without this, the versions above override a project's
+          # Without this, the defaults above override a project's
           # .python-version and rust-toolchain.toml.
           settings.idiomatic_version_file_enable_tools = [
             "python"
