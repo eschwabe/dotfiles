@@ -65,6 +65,7 @@ in
         "opencode"
       ];
       casks = [
+        "1password-cli"
         "caffeine"
         "copilot-cli"
         "devtoys"
