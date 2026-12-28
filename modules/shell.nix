@@ -29,6 +29,20 @@ let
     vdir = "vdir --color=auto";
   };
 
+  nixBin = "/nix/var/nix/profiles/default/bin";
+
+  # The Nix installer adds this to the shell files in /etc, but macOS updates
+  # replace those.
+  loadNix = ''
+    if [[ -r /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]]; then
+      . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+    fi
+    # The script does nothing if a parent shell ran it, even if PATH was reset.
+    if [[ ":$PATH:" != *":${nixBin}:"* ]]; then
+      export PATH="${nixBin}:$PATH"
+    fi
+  '';
+
   # Fish puts its saved paths first, which can place Homebrew before Nix.
   # Otherwise leave PATH alone, so that project environments stay in front.
   nixBeforeHomebrew = ''
@@ -38,7 +52,7 @@ let
         fish_add_path --path --move --prepend \
             $HOME/.local/bin \
             ${config.home.profileDirectory}/bin \
-            /nix/var/nix/profiles/default/bin
+            ${nixBin}
     end
   '';
 in
@@ -66,10 +80,11 @@ in
         # Homebrew puts itself first on PATH. Nix has to come before it, so that
         # both platforms run the same versions.
         profileExtra = ''
+          ${loadNix}
           if [[ -x ${brew} ]]; then
             eval "$(${brew} shellenv)"
             typeset -U path
-            path=("$HOME/.local/bin" "${config.home.profileDirectory}/bin" $path)
+            path=("$HOME/.local/bin" "${config.home.profileDirectory}/bin" ${nixBin} $path)
           fi
         '';
 
@@ -93,9 +108,10 @@ in
         # and the completion loader.
         shellOptions = [ ];
         profileExtra = ''
+          ${loadNix}
           if [[ -x ${brew} ]]; then
             eval "$(${brew} shellenv)"
-            export PATH="$HOME/.local/bin:${config.home.profileDirectory}/bin:$PATH"
+            export PATH="$HOME/.local/bin:${config.home.profileDirectory}/bin:${nixBin}:$PATH"
           fi
         '';
         enableCompletion = lib.mkDefault (!pkgs.stdenv.hostPlatform.isDarwin);
