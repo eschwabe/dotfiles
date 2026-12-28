@@ -13,7 +13,6 @@
     home.packages = with pkgs; [
       aria2
       coreutils
-      duckdb
       exiftool
       findutils
       gh
@@ -33,6 +32,8 @@
       tree
       uv
       xz
-    ];
+    ]
+    # Homebrew has a newer release, which writes files this one can't open.
+    ++ lib.optional (!config.dotfiles.homebrew.enable) duckdb;
   };
 }

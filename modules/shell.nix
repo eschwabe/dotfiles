@@ -78,10 +78,6 @@ in
             [[ -d $HOME/.docker/completions ]] && fpath=("$HOME/.docker/completions" $fpath)
           '')
           ''
-            export PYENV_ROOT="$HOME/.pyenv"
-            [[ -d $PYENV_ROOT/bin ]] && path=("$PYENV_ROOT/bin" $path)
-            (( $+commands[pyenv] )) && eval "$(pyenv init - zsh)"
-
             for file in "$HOME"/.profile.d/*.sh(N); do
               source "$file"
             done
@@ -122,9 +118,6 @@ in
           if test -d ${config.dotfiles.homebrew.prefix}/bin
               fish_add_path --path --append ${config.dotfiles.homebrew.prefix}/bin
           end
-          if type -q pyenv
-              pyenv init - | source
-          end
           if test -r $HOME/.config/fish/config.local.fish
               source $HOME/.config/fish/config.local.fish
           end
@@ -135,7 +128,24 @@ in
       };
 
       fzf.enable = true;
-      mise.enable = true;
+      mise = {
+        enable = true;
+        # Keeps config.toml writable, so that `mise use --global` works for tools
+        # not listed here.
+        mutableSettings = true;
+        globalConfig = {
+          tools = {
+            python = "latest";
+            rust = "latest";
+          };
+          # Without this, the defaults above override a project's
+          # .python-version and rust-toolchain.toml.
+          settings.idiomatic_version_file_enable_tools = [
+            "python"
+            "rust"
+          ];
+        };
+      };
       starship = {
         enable = true;
         settings = lib.importTOML ../config/starship.toml;
