@@ -5,7 +5,7 @@ Personal configuration for macOS and Linux: zsh, bash, fish, Vim, git, SSH, Ghos
 ## Set up a device
 
 1. [Install Nix](https://nixos.org/download/). On a Mac, also [install Homebrew](https://brew.sh).
-2. Clone the repository to a normal folder, such as `~/Repos/dotfiles`.
+2. Clone the repository to `~/Repos/dotfiles`.
 3. From that folder, switch to the configuration. Use `macos` for a Mac or `linux` for Linux:
 
    ```bash
@@ -19,10 +19,12 @@ Git configuration lives in `~/.config/git`. Put your git name and email in `~/.c
 
 ## Make a change
 
-Edit the files here, then run:
+Edit the files here, then run `nix-home-switch`. To get changes merged on GitHub instead, run `nix-home-update`, which switches the checkout to `master` and pulls first. It keeps uncommitted edits, so they are applied too.
+
+Both aliases work from any folder and expect the checkout in `~/Repos/dotfiles`. Only the configurations in `hosts/` set them, not private profiles. `nix-home-switch` is short for:
 
 ```bash
-home-manager switch --flake .#macos
+home-manager switch -b backup --flake ~/Repos/dotfiles#macos
 ```
 
 On a Mac, this also installs missing apps from the Homebrew list, without upgrading or removing any, and resets the Mac, Rectangle and VS Code settings listed in `modules/` to the values there. Other settings are left alone. Restart the Dock, Finder or Rectangle, or sign out, to apply changed Mac settings. Apps installed any other way, such as VS Code and Claude Code, are managed by hand. To undo a change, run `home-manager switch --rollback`. That doesn't restore earlier Mac or VS Code settings.
