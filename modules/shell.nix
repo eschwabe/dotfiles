@@ -37,6 +37,10 @@ let
     if [[ -r /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]]; then
       . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
     fi
+    # The script does nothing if a parent shell ran it, even if PATH was reset.
+    if [[ ":$PATH:" != *":${nixBin}:"* ]]; then
+      export PATH="${nixBin}:$PATH"
+    fi
   '';
 
   # Fish puts its saved paths first, which can place Homebrew before Nix.
@@ -79,9 +83,9 @@ in
           ${loadNix}
           if [[ -x ${brew} ]]; then
             eval "$(${brew} shellenv)"
+            typeset -U path
+            path=("$HOME/.local/bin" "${config.home.profileDirectory}/bin" ${nixBin} $path)
           fi
-          typeset -U path
-          path=("$HOME/.local/bin" "${config.home.profileDirectory}/bin" ${nixBin} $path)
         '';
 
         initContent = lib.mkMerge [
@@ -107,8 +111,8 @@ in
           ${loadNix}
           if [[ -x ${brew} ]]; then
             eval "$(${brew} shellenv)"
+            export PATH="$HOME/.local/bin:${config.home.profileDirectory}/bin:${nixBin}:$PATH"
           fi
-          export PATH="$HOME/.local/bin:${config.home.profileDirectory}/bin:${nixBin}:$PATH"
         '';
         enableCompletion = lib.mkDefault (!pkgs.stdenv.hostPlatform.isDarwin);
         initExtra = ''
