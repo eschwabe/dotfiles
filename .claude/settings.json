@@ -6,8 +6,6 @@
   "permissions": {
     "allow": [
       "Bash(git add *)",
-      "Bash(git commit *)",
-      "Bash(git fetch *)",
       "Bash(gh issue list *)",
       "Bash(gh issue view *)",
       "Bash(gh pr checks *)",
@@ -78,7 +76,21 @@
       "Bash(git push*--force*)",
       "Bash(git push -f*)",
       "Bash(git push * -f*)",
-      "Bash(git push * +*)"
+      "Bash(git push * +*)",
+      "Bash(git * --hard*)",
+      "Bash(git checkout -- *)",
+      "Bash(git checkout .)",
+      "Bash(git restore *)",
+      "Bash(git clean *)",
+      "Bash(git stash drop *)",
+      "Bash(git stash clear *)",
+      "Bash(gh repo delete *)"
+    ],
+    "ask": [
+      "Bash(gh pr merge *)",
+      "Bash(gh api *pulls/*/merge*)",
+      "Bash(npm publish *)",
+      "Bash(cargo publish *)"
     ],
     "defaultMode": "auto"
   },
@@ -91,7 +103,9 @@
   "enabledPlugins": {},
   "sandbox": {
     "enabled": true,
-    "allowUnsandboxedCommands": false
+    "autoAllowBashIfSandboxed": false,
+    "allowUnsandboxedCommands": false,
+    "failIfUnavailable": true
   },
   "voice": {
     "enabled": true,

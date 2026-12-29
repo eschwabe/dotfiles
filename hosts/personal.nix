@@ -12,6 +12,13 @@ in
     nix-home-update = "git -C ${checkout} switch master && git -C ${checkout} pull --ff-only && ${switch}";
   };
 
+  # Not in the shared settings, because a work device shouldn't trust these.
+  programs.claude-code.settings.autoMode.environment = [
+    "$defaults"
+    "Source control: github.com/eschwabe and all repos under it"
+    "Repository visibility: github.com/eschwabe/dotfiles and github.com/eschwabe/skills are public"
+  ];
+
   # Holds the git name and email, which stay out of this public repository.
   programs.git.includes = [ { path = "~/.config/git/config.local"; } ];
 }
