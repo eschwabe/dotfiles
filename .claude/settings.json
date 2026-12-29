@@ -77,9 +77,13 @@
       "Bash(git push -f*)",
       "Bash(git push * -f*)",
       "Bash(git push * +*)",
-      "Bash(git * --hard*)",
+      "Bash(git reset*--hard*)",
+      "Bash(git -C * reset*--hard*)",
       "Bash(git checkout -- *)",
+      "Bash(git checkout * -- *)",
       "Bash(git checkout .)",
+      "Bash(git checkout -f*)",
+      "Bash(git switch *--discard-changes*)",
       "Bash(git restore *)",
       "Bash(git clean *)",
       "Bash(git stash drop *)",
@@ -104,8 +108,7 @@
   "sandbox": {
     "enabled": true,
     "autoAllowBashIfSandboxed": false,
-    "allowUnsandboxedCommands": false,
-    "failIfUnavailable": true
+    "allowUnsandboxedCommands": false
   },
   "voice": {
     "enabled": true,
