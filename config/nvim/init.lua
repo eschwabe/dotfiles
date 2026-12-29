@@ -82,7 +82,7 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 vim.o.autocomplete = true
-vim.o.complete = "o,.,w,b"
+vim.o.complete = ".,w,b"
 vim.o.completeopt = "menuone,noselect,popup"
 vim.diagnostic.config({ virtual_text = true })
 
@@ -91,6 +91,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     local client = assert(vim.lsp.get_client_by_id(event.data.client_id))
     if client:supports_method("textDocument/completion") then
       vim.lsp.completion.enable(true, client.id, event.buf)
+      vim.bo[event.buf].complete = "o,.,w,b"
     end
   end,
 })
@@ -133,7 +134,7 @@ map("<leader>i", function()
   vim.api.nvim_put({ os.date("%Y-%m-%d %I:%M:%S") }, "c", true, true)
 end, "Insert timestamp")
 
-map("<leader>m", "<Cmd>make! -C build<CR>", "Make")
+map("<leader>mm", "<Cmd>make! -C build<CR>", "Make")
 map("<leader>mc", "<Cmd>make! -C build ctags cscope<CR>", "Make tags")
 
 map("<leader>h", "<C-w>h", "Window left")
