@@ -10,30 +10,31 @@
   };
 
   config = lib.mkIf config.dotfiles.packages.enable {
-    home.packages = with pkgs; [
-      aria2
-      coreutils
-      exiftool
-      findutils
-      gh
-      gnugrep
-      gnupg
-      imagemagick
-      jq
-      moreutils
-      ncdu
-      p7zip
-      pigz
-      pre-commit
-      pv
-      rename
-      ripgrep
-      rlwrap
-      tree
-      uv
-      xz
-    ]
-    # Homebrew has a newer release, which writes files this one can't open.
-    ++ lib.optional (!config.dotfiles.homebrew.enable) duckdb;
+    home.packages =
+      with pkgs;
+      [
+        aria2
+        coreutils
+        exiftool
+        findutils
+        gnugrep
+        gnupg
+        imagemagick
+        jq
+        moreutils
+        ncdu
+        p7zip
+        pigz
+        pre-commit
+        pv
+        rename
+        ripgrep
+        rlwrap
+        tree
+        uv
+        xz
+      ]
+      # Homebrew has a newer release, which writes files this one can't open.
+      ++ lib.optional (!config.dotfiles.homebrew.enable) duckdb;
   };
 }

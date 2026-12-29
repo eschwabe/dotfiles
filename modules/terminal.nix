@@ -17,6 +17,7 @@
       package = null;
       systemd.enable = false;
       settings = {
+        font-family = "Fira Code";
         font-size = 14;
         theme = "Ghostty Default Style Dark";
         window-decoration = "auto";
@@ -25,6 +26,7 @@
         shell-integration-features = true;
         click-repeat-interval = 500;
         auto-update-channel = "stable";
+        keybind = [ "global:ctrl+alt+backquote=toggle_quick_terminal" ];
       }
       // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
         command = "/bin/zsh";

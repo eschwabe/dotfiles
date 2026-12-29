@@ -14,6 +14,25 @@ in
   };
 
   config = lib.mkIf config.dotfiles.git.enable {
+    programs.delta = {
+      enable = true;
+      enableGitIntegration = true;
+      options = {
+        line-numbers = true;
+        navigate = true;
+      };
+    };
+
+    programs.gh = {
+      enable = true;
+      # Each device chooses its own credential helper.
+      gitCredentialHelper.enable = false;
+      settings = {
+        git_protocol = "https";
+        aliases.co = "pr checkout";
+      };
+    };
+
     programs.git = {
       enable = true;
       lfs.enable = true;

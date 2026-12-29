@@ -1,6 +1,6 @@
 # Dotfiles
 
-Personal configuration for macOS and Linux: zsh, bash, fish, Vim, git, SSH, Ghostty, starship, Claude Code, command-line tools and Mac apps. [Home Manager](https://nix-community.github.io/home-manager/) builds it with Nix.
+Personal configuration for macOS and Linux: zsh, bash, fish, Vim, git, SSH, Ghostty, starship, VS Code, Claude Code, command-line tools and Mac apps. [Home Manager](https://nix-community.github.io/home-manager/) builds it with Nix.
 
 ## Set up a device
 
@@ -17,6 +17,19 @@ Files already in the way are renamed to end in `.backup`. Check `~/.zprofile.bac
 
 Git configuration lives in `~/.config/git`. Put your git name and email in `~/.config/git/config.local`, along with settings that belong to one device, such as a credential helper. If there is a `~/.gitconfig`, move it away, because git lets it override these settings. Global ignore patterns go in `modules/git.nix`, not `~/.gitignore`.
 
+### Sign commits with 1Password
+
+`dotfiles.onePassword.enable` makes SSH and git signing use keys kept in the 1Password app. It is on for `macos`. To start signing commits:
+
+1. In 1Password, turn on the SSH agent under Settings > Developer, and create an SSH key.
+2. Add the public key to GitHub twice, as an authentication key and as a signing key.
+3. Tell git to use it on this device:
+
+   ```bash
+   git config --file ~/.config/git/config.local user.signingKey 'ssh-ed25519 AAAA...'
+   git config --file ~/.config/git/config.local commit.gpgSign true
+   ```
+
 ## Make a change
 
 Edit the files here, then run `nix-home-switch`. To get changes merged on GitHub instead, run `nix-home-update`, which switches the checkout to `master` and pulls first. It keeps uncommitted edits, so they are applied too.
@@ -27,9 +40,17 @@ Both aliases work from any folder and expect the checkout in `~/Repos/dotfiles`.
 home-manager switch -b backup --flake ~/Repos/dotfiles#macos
 ```
 
-On a Mac, this also installs missing apps from the Homebrew list, without upgrading or removing any, and resets the Mac, Rectangle and VS Code settings listed in `modules/` to the values there. Other settings are left alone. Restart the Dock, Finder or Rectangle, or sign out, to apply changed Mac settings. Apps installed any other way, such as VS Code and Claude Code, are managed by hand. To undo a change, run `home-manager switch --rollback`. That doesn't restore earlier Mac or VS Code settings.
+On a Mac, this also installs missing apps from the Homebrew list, without upgrading or removing any, and resets the Mac, Rectangle and VS Code settings listed in `modules/` to the values there. Missing VS Code extensions are installed on any device that has VS Code. Other settings are left alone. Restart the Dock, Finder or Rectangle, or sign out, to apply changed Mac settings. Apps installed any other way, such as VS Code and Claude Code, are managed by hand. To undo a change, run `home-manager switch --rollback`. That doesn't restore earlier Mac or VS Code settings.
 
-To update the Nix packages, run `nix flake update` and switch again. To get the newest Python and Rust, run `mise install python@latest rust@latest`. Until then, mise uses the newest versions already installed.
+Dependabot opens a weekly pull request that updates the Nix packages. After merging it, run `nix-home-update`. Nix packages that only configurations older than 30 days use are deleted every week, so `--rollback` can't go back further than that.
+
+To update the Nix packages by hand, run `nix flake update` and switch again. To get the newest Python and Rust, run `mise install python@latest rust@latest`. Until then, mise uses the newest versions already installed.
+
+## Terminal shortcuts
+
+- `z name` jumps to a folder you have used before.
+- Ctrl+T finds a file with a preview, Option+C changes folder and Ctrl+R searches history.
+- Ctrl+Option+` opens a drop-down Ghostty terminal from any app while Ghostty is running. macOS asks for the Accessibility permission first.
 
 ## Layout
 
