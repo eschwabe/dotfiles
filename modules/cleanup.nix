@@ -20,11 +20,9 @@
     # Home Manager passes the options to launchd as a single argument, which
     # nix-collect-garbage rejects.
     launchd.agents.nix-gc.config.ProgramArguments = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
-      lib.mkForce [
-        "${config.nix.package}/bin/nix-collect-garbage"
-        "--delete-older-than"
-        "30d"
-      ]
+      lib.mkForce (
+        [ "${config.nix.package}/bin/nix-collect-garbage" ] ++ lib.splitString " " config.nix.gc.options
+      )
     );
   };
 }

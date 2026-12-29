@@ -155,12 +155,12 @@ in
       };
       fzf = {
         enable = true;
-        defaultCommand = "fd --type f";
+        defaultCommand = "fd --type f --hidden";
         fileWidget = {
-          command = "fd --type f";
+          command = "fd --type f --hidden";
           options = [ "--preview 'bat --color=always --style=numbers --line-range=:500 {}'" ];
         };
-        changeDirWidget.command = "fd --type d";
+        changeDirWidget.command = "fd --type d --hidden";
       };
       zoxide.enable = true;
       mise = {
