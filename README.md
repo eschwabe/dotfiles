@@ -41,6 +41,21 @@ To update the Nix packages, run `nix flake update` and switch again. To get the 
 
 Machine-specific shell settings can go in `~/.profile.d/*.sh` for zsh and bash, or `~/.config/fish/config.local.fish` for fish.
 
+## AI tools
+
+Each tool gets [my skills](https://github.com/eschwabe/skills), and code mode where the tool has it. Each switch adds these settings to the tool's own settings file.
+
+| Tool | Installed by | Code mode | Skills update |
+|---|---|---|---|
+| Claude Code | Hand | Turned on here (experimental) | On their own |
+| OpenCode 2 | Homebrew, or Nix on Linux | On by default | On their own on a Mac, `opencode plugin update` on Linux |
+| Pi | Homebrew, or Nix on Linux | Turned on here | `pi update --extensions` |
+| Antigravity | Homebrew, Macs only | Not available | `agy plugin install https://github.com/eschwabe/skills` |
+
+Claude Code asks once before it turns code mode on, and uses it only in terminal sessions. Those sessions can't use Remote Control or Claude in Chrome, and can be resumed only with code mode on. To start one without it, run `claude --settings '{"env":{"CLAUDE_CODE_EXPERIMENTAL_CODE_MODE":"0"}}'`. [Anthropic's guide](https://code.claude.com/docs/en/code-mode) lists the other limits.
+
+If Pi was installed with npm, run `npm uninstall -g @earendil-works/pi-coding-agent` before switching, because Homebrew can't replace that copy.
+
 ## Private profiles
 
 A device that needs private settings has its own repository, which imports this one and adds settings, config files, packages and apps. Create it with:
