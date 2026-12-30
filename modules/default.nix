@@ -1,6 +1,7 @@
 { lib, pkgs, ... }:
 {
   imports = [
+    ./ai-tools.nix
     ./claude.nix
     ./cleanup.nix
     ./editor.nix

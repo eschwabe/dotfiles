@@ -62,7 +62,6 @@ in
         "duckdb"
         "llm"
         "node"
-        "opencode"
       ];
       casks = [
         "1password-cli"
