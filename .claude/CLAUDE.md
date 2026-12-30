@@ -10,6 +10,7 @@
 
 # Git
 - Add a new commit rather than rewriting pushed history. Don't force push. If a rebase needs it, give me the command to run.
+- Use `git switch` for branches. `git checkout` is blocked because it can discard uncommitted changes.
 - Prefix branch names with my GitHub username and a `/`.
 
 # GitHub Pull Requests
