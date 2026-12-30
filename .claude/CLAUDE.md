@@ -9,7 +9,7 @@
 - Comment only where the reason for the code would be unclear. Comments should stay useful long term, so don't describe the change being made (e.g., "Removed pipenv") or add section separators like `# --- Section ---`.
 
 # Git
-- Add a new commit rather than rewriting pushed history. Settings block force pushes, so if a rebase needs one, give me the command to run.
+- Add a new commit rather than rewriting pushed history. Don't force push. If a rebase needs it, give me the command to run.
 - Prefix branch names with my GitHub username and a `/`.
 
 # GitHub Pull Requests
