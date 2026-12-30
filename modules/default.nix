@@ -13,6 +13,7 @@
     ./shell.nix
     ./ssh.nix
     ./terminal.nix
+    ./vim.nix
     ./vscode.nix
   ];
 
