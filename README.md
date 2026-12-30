@@ -71,7 +71,7 @@ Settings are in `config/nvim/init.lua`, and take effect after `nix-home-switch`.
 - `modules/`: shared settings, one file per topic. Each topic can be turned off, for example with `dotfiles.securityTools.enable = false`.
 - `hosts/`: settings for one device.
 - `config/`: files kept in their own format.
-- `.claude/`: Claude Code settings and personal instructions. Each switch resets the settings listed there, including the permission lists, and keeps any others on the device. Copy changes you want to keep into the repository first.
+- `.claude/`: Claude Code settings and personal instructions. Each switch resets the settings listed there, including the permission lists and what auto mode trusts, and keeps any others on the device. Copy changes you want to keep into the repository first. Claude Code only starts if its sandbox works. On Ubuntu, [AppArmor can block it](https://code.claude.com/docs/en/sandbox-troubleshooting#apparmor-restriction-stops-bubblewrap), and the profile has to cover the `bwrap` that Nix installs in `/nix/store`.
 - `templates/private-profile/`: starting point for a private profile.
 
 Machine-specific shell settings can go in `~/.profile.d/*.sh` for zsh and bash, or `~/.config/fish/config.local.fish` for fish.

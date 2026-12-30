@@ -1,37 +1,26 @@
-# Planning
-- Clarify First: Ask clarifying questions before executing to understand my requirements clearly.
-- Define "Done": If requirements are vague, STOP. Ask: "What does 'done' look like for this task?" Provide a checklist of acceptance criteria before proceeding.
-
-# Agent Behavior
-- Execute commands directly rather than printing them for the user to run.
-- Don't make unrelated changes, but raise the issue with the user.
+# Working with me
+- If the requirements are vague, ask before you start and propose a short list of what "done" means, because a long session built on a wrong guess is wasted.
+- Leave unrelated problems alone, but tell me about them.
 
 # Code Preferences
-- Aim for strong type safety. Limit casts, `Any`, and `type: ignore` to when truly necessary.
-- Default to immutability. Use mutation only when important for performance.
-- Be factual in documentation and comments — avoid salesy adjectives like "sophisticated" or "elegant."
-- Write comments sparingly. Only add comments where the motivation for the code would be unclear.
-- Avoid comments about the change being made (e.g., "Removed pipenv"). Comments should have long-term value.
-- Do not use section separator comments like `# --- Section ---`.
+- Aim for strong type safety. Use casts, `Any` and `type: ignore` only when there is no typed alternative.
+- Default to immutability. Use mutation where performance needs it.
+- Keep documentation and comments factual, without words like "sophisticated" or "elegant."
+- Comment only where the reason for the code would be unclear. Comments should stay useful long term, so don't describe the change being made (e.g., "Removed pipenv") or add section separators like `# --- Section ---`.
 
 # Git
-- Avoid force pushing if possible. Force pushes are acceptable when rebasing. Otherwise, prefer adding a new commit.
+- Add a new commit rather than rewriting pushed history. Don't force push. If a rebase needs it, give me the command to run.
+- Use `git switch` for branches. `git checkout` is blocked because it can discard uncommitted changes.
+- Prefix branch names with my GitHub username and a `/`.
 
 # GitHub Pull Requests
-- Create all PRs as drafts using the '--draft' option of 'gh pr create'
-- When creating a new feature branch, always prefix the branch name with the GitHub username followed by a '/' character
-- Before asking me to review any pull request, run /code-review at medium effort on it and address the findings. Flag any major issues that need my attention.
+- Open pull requests as drafts.
+- Before asking me to review a pull request, run /code-review at medium effort on it and address the findings. Flag any major issues that need my attention.
+- Keep descriptions concise and high-level. Leave out file and function names, which the diff already shows, and "This PR", which is implied.
+- When you give me a description to paste instead of opening the pull request, put it in a markdown code block so I can copy the raw text.
+- Check with me before making significant changes in response to review feedback.
 
-## Pull Request Descriptions
-- Keep descriptions concise and high-level. Don't mention specific files or functions — those are obvious from the diff.
-- Don't say "This PR" — it's implied.
-- Generate the PR body in a markdown code block so raw markdown can be easily copied.
-
-## Pull Request Reviews
-- Read project READMEs before reviewing changes.
-- Process review feedback systematically — wait for user input before implementing significant changes.
-
-## GitHub Comments
-- Use a collaborative tone. Frame issues as improvement opportunities, not failures.
-- Match detail level to issue complexity — brief for simple issues, detailed with reasoning for complex ones.
-- Always escape backticks in `gh api` body arguments to prevent shell substitution.
+# GitHub Comments
+- Use a collaborative tone, and frame issues as improvements rather than failures.
+- Be brief for simple issues, and explain the reasoning for complex ones.
+- Escape backticks in `gh api` body arguments, because the shell runs the text between them as a command.
