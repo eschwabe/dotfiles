@@ -7,6 +7,7 @@
     ./git.nix
     ./homebrew.nix
     ./macos.nix
+    ./neovim.nix
     ./one-password.nix
     ./packages.nix
     ./security-tools.nix
