@@ -22,7 +22,7 @@ Git configuration lives in `~/.config/git`. Put your git name and email in `~/.c
 `dotfiles.onePassword.enable` makes SSH and git signing use keys kept in the 1Password app. It is on for `macos`. To start signing commits:
 
 1. In 1Password, turn on the SSH agent under Settings > Developer, and create an SSH key.
-2. Add the public key to GitHub twice, as an authentication key and as a signing key.
+2. Add the public key to GitHub as a signing key. It only needs to be an authentication key too if you use SSH instead of HTTPS for repositories.
 3. Tell git to use it on this device:
 
    ```bash
