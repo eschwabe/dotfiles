@@ -2,15 +2,18 @@
 {
   imports = [
     ./claude.nix
+    ./cleanup.nix
     ./editor.nix
     ./git.nix
     ./homebrew.nix
     ./macos.nix
+    ./one-password.nix
     ./packages.nix
     ./security-tools.nix
     ./shell.nix
     ./ssh.nix
     ./terminal.nix
+    ./vim.nix
     ./vscode.nix
   ];
 

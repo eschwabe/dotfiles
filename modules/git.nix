@@ -14,6 +14,15 @@ in
   };
 
   config = lib.mkIf config.dotfiles.git.enable {
+    programs.delta = {
+      enable = true;
+      enableGitIntegration = true;
+      options = {
+        line-numbers = true;
+        navigate = true;
+      };
+    };
+
     programs.git = {
       enable = true;
       lfs.enable = true;

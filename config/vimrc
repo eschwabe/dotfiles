@@ -11,11 +11,9 @@
 let mapleader=","
 
 " ----------------------------------------------------------------------------
-" VUNDLE INITIALIZATION
+" FILE TYPES
 " ----------------------------------------------------------------------------
-if filereadable(expand("$HOME/.vim/bundles.vim"))
-    source ~/.vim/bundles.vim
-endif
+filetype plugin indent on
 
 " ----------------------------------------------------------------------------
 " GENERAL

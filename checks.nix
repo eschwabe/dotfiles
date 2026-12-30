@@ -67,4 +67,15 @@ in
     HOME=$TMPDIR ${pkgs.fish}/bin/fish -n .config/fish/config.fish
     touch $out
   '';
+
+  vim-plugins = pkgs.runCommand "vim-plugins" { } ''
+    export HOME=$TMPDIR LANG=C.UTF-8
+    cp -rL ${combined.config.home-files}/.vim ${combined.config.home-files}/.vimrc $HOME
+    chmod -R u+w $HOME
+    ${pkgs.vim}/bin/vim -N -u $HOME/.vimrc -es \
+      -c 'if g:colors_name !=# "Tomorrow-Night" | cquit | endif' \
+      -c 'for name in ["ALELint", "CtrlP", "Git", "NERDTreeToggle", "TagbarToggle"] | if exists(":" . name) != 2 | cquit | endif | endfor' \
+      -c 'qall!'
+    touch $out
+  '';
 }

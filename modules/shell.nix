@@ -76,6 +76,10 @@ in
         autosuggestion.enable = true;
         syntaxHighlighting.enable = true;
         historySubstringSearch.enable = true;
+        history = {
+          size = 100000;
+          ignoreAllDups = true;
+        };
 
         # Homebrew puts itself first on PATH. Nix has to come before it, so that
         # both platforms run the same versions.
@@ -143,7 +147,22 @@ in
         '';
       };
 
-      fzf.enable = true;
+      bat.enable = true;
+      fd = {
+        enable = true;
+        hidden = true;
+        ignores = [ ".git/" ];
+      };
+      fzf = {
+        enable = true;
+        defaultCommand = "fd --type f --hidden";
+        fileWidget = {
+          command = "fd --type f --hidden";
+          options = [ "--preview 'bat --color=always --style=numbers --line-range=:500 {}'" ];
+        };
+        changeDirWidget.command = "fd --type d --hidden";
+      };
+      zoxide.enable = true;
       mise = {
         enable = true;
         # Keeps config.toml writable, so that `mise use --global` works for tools
