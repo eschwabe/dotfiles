@@ -8,24 +8,21 @@ let
   homebrew = config.dotfiles.homebrew;
   json5 = pkgs.python3Packages.toPythonApplication pkgs.python3Packages.json5;
 
-  # Adds what is missing from a list in a settings file that the tool also
-  # writes to, and leaves the rest of the file alone.
-  addToList =
-    {
-      path,
-      key,
-      values,
-    }:
+  # Sets the given values in a settings file that the tool also writes to.
+  # Lists get the entries they are missing and keep the others.
+  mergeSettings =
+    path: settings:
     lib.hm.generators.mkImpureConfigMerger {
       inherit pkgs path;
       format = "json";
       empty = "{}";
       reader = "${lib.getExe json5} --as-json";
-      staticSettings = pkgs.writeText "${key}.json" (builtins.toJSON { ${key} = values; });
+      staticSettings = pkgs.writeText "ai-tool-settings.json" (builtins.toJSON settings);
       jqOperation = ''
-        ($dynamic.${key} // []) as $existing
-        | $dynamic
-        | .${key} = $existing + ($static.${key} - $existing)
+        reduce ($static | to_entries[]) as {$key, $value} ($dynamic;
+          if $value | type == "array" then
+            (.[$key] // []) as $existing | .[$key] = $existing + ($value - $existing)
+          else .[$key] = $value end)
       '';
     };
 in
@@ -35,13 +32,12 @@ in
   };
 
   config = lib.mkIf config.dotfiles.aiTools.enable {
-    dotfiles.homebrew = {
-      brews = [
-        "opencode"
-        "pi-coding-agent"
-      ];
-      casks = [ "antigravity-cli" ];
-    };
+    # Pi and Antigravity are installed by hand, because the Nix and Homebrew
+    # packages turn off their own updates.
+    dotfiles.homebrew.brews = [ "opencode" ];
+
+    # The OpenCode installer puts it here.
+    home.sessionPath = lib.optional (!homebrew.enable) "$HOME/.opencode/bin";
 
     assertions = [
       {
@@ -50,13 +46,9 @@ in
       }
     ];
 
-    home.packages = lib.optional (!homebrew.enable) pkgs.opencode;
-
     programs.pi-coding-agent = {
       enable = true;
-      package = if homebrew.enable then null else pkgs.pi-coding-agent;
-      # Pi runs npm when it installs a package.
-      extraPackages = lib.optional (!homebrew.enable) pkgs.nodejs;
+      package = null;
       # Pi saves its own changes to settings.json, so it must stay writable.
       mutableSettings = true;
       settings.packages = [ "git:github.com/eschwabe/skills" ];
@@ -64,30 +56,31 @@ in
 
     home.activation = {
       # Home Manager would replace the whole list.
-      piDefaultTools = lib.hm.dag.entryAfter [ "piCodingAgentMutableSettings" ] (addToList {
-        path = "${config.programs.pi-coding-agent.configDir}/settings.json";
-        key = "defaultTools";
-        values = [ "+codemode" ];
-      });
+      piDefaultTools = lib.hm.dag.entryAfter [ "piCodingAgentMutableSettings" ] (
+        mergeSettings "${config.programs.pi-coding-agent.configDir}/settings.json" {
+          defaultTools = [ "+codemode" ];
+        }
+      );
 
       # Home Manager's writable option passes settings in an environment
       # variable instead, which the OpenCode background service misses if
       # something else started it.
-      opencodePlugins = lib.hm.dag.entryAfter [ "linkGeneration" ] (addToList {
-        path = "${config.xdg.configHome}/opencode/opencode.json";
-        key = "plugins";
-        values = [ "github:eschwabe/skills#main" ];
-      });
-
-      installAntigravitySkills = lib.mkIf homebrew.enable (
-        lib.hm.dag.entryAfter [ "installHomebrewApps" ] ''
-          if [[ -x ${homebrew.prefix}/bin/agy && ! -e $HOME/.gemini/config/plugins/eschwabe ]]; then
-            run env PATH="${homebrew.prefix}/bin:${lib.makeBinPath [ pkgs.git ]}:/usr/bin:/bin" \
-              ${homebrew.prefix}/bin/agy plugin install https://github.com/eschwabe/skills ||
-              warnEcho "Could not install the skills in Antigravity. Switch again to retry"
-          fi
-        ''
+      opencodeSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
+        mergeSettings "${config.xdg.configHome}/opencode/opencode.json" {
+          plugins = [ "github:eschwabe/skills#main" ];
+          # Also upgrades the Homebrew package.
+          update = "auto";
+        }
       );
+
+      installAntigravitySkills = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+        agy=$HOME/.local/bin/agy
+        if [[ -x $agy && ! -e $HOME/.gemini/config/plugins/eschwabe ]]; then
+          run env PATH="${lib.makeBinPath [ pkgs.git ]}:/usr/bin:/bin" \
+            "$agy" plugin install https://github.com/eschwabe/skills ||
+            warnEcho "Could not install the skills in Antigravity. Switch again to retry"
+        fi
+      '';
     };
   };
 }

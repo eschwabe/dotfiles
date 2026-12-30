@@ -45,16 +45,22 @@ Machine-specific shell settings can go in `~/.profile.d/*.sh` for zsh and bash, 
 
 Each tool gets [my skills](https://github.com/eschwabe/skills), and code mode where the tool has it. Each switch adds these settings to the tool's own settings file.
 
-| Tool | Installed by | Code mode | Skills update |
-|---|---|---|---|
-| Claude Code | Hand | Turned on here (experimental) | On their own |
-| OpenCode 2 | Homebrew, or Nix on Linux | On by default | On their own on a Mac, `opencode plugin update` on Linux |
-| Pi | Homebrew, or Nix on Linux | Turned on here | `pi update --extensions` |
-| Antigravity | Homebrew, Macs only | Not available | `agy plugin install https://github.com/eschwabe/skills` |
+| Tool | Install | Updates | Code mode | Skills update |
+|---|---|---|---|---|
+| Claude Code | By hand | On its own | Turned on here (experimental) | On their own |
+| OpenCode 2 | Homebrew on a Mac, by hand on Linux | On its own | On by default | On their own |
+| Pi | By hand | `pi update` | Turned on here | `pi update --extensions` |
+| Antigravity | By hand | On its own | Not available | `agy plugin install https://github.com/eschwabe/skills` |
 
-Claude Code asks once before it turns code mode on, and uses it only in terminal sessions. Those sessions can't use Remote Control or Claude in Chrome, and can be resumed only with code mode on. To start one without it, run `claude --settings '{"env":{"CLAUDE_CODE_EXPERIMENTAL_CODE_MODE":"0"}}'`. [Anthropic's guide](https://code.claude.com/docs/en/code-mode) lists the other limits.
+Nix installs none of them, because it would hold them at the version in `flake.lock`. Homebrew turns off the updates in Pi and Antigravity. Install the ones marked "by hand" with their own installers, then switch again to add the skills to Antigravity:
 
-If Pi was installed with npm, run `npm uninstall -g @earendil-works/pi-coding-agent` before switching, because Homebrew can't replace that copy.
+```bash
+curl -fsSL https://pi.dev/install.sh | sh
+curl -fsSL https://antigravity.google/cli/install.sh | bash
+curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path   # Linux only
+```
+
+Claude Code asks once before it turns code mode on, and uses it only in terminal sessions. In auto mode, the safety check then reviews each script as a whole, not each tool call. Those sessions can't use Remote Control or Claude in Chrome, and can be resumed only with code mode on. To start one without it, run `claude --settings '{"env":{"CLAUDE_CODE_EXPERIMENTAL_CODE_MODE":"0"}}'`. [Anthropic's guide](https://code.claude.com/docs/en/code-mode) lists the other limits.
 
 ## Private profiles
 
