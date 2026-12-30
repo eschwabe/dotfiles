@@ -21,6 +21,9 @@
         # Not in the file, which also applies to sessions in this repository on
         # machines without the sandbox's packages.
         { sandbox.failIfUnavailable = true; }
+        # Switching keeps settings that a profile leaves out, so this clears what
+        # a previous profile trusted.
+        { autoMode.environment = lib.mkDefault [ "$defaults" ]; }
       ];
       context = builtins.readFile ../.claude/CLAUDE.md;
     };
