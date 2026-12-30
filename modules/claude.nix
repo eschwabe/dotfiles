@@ -24,6 +24,11 @@
         # Switching keeps settings that a profile leaves out, so this clears what
         # a previous profile trusted.
         { autoMode.environment = lib.mkDefault [ "$defaults" ]; }
+        # The macOS sandbox blocks the service that gh uses to verify TLS
+        # certificates.
+        (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+          sandbox.excludedCommands = [ "gh *" ];
+        })
       ];
       context = builtins.readFile ../.claude/CLAUDE.md;
     };
