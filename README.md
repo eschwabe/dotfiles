@@ -1,6 +1,6 @@
 # Dotfiles
 
-Personal configuration for macOS and Linux: zsh, bash, fish, Vim, git, SSH, Ghostty, starship, VS Code, Claude Code, command-line tools and Mac apps. [Home Manager](https://nix-community.github.io/home-manager/) builds it with Nix.
+Personal configuration for macOS and Linux: zsh, bash, fish, Neovim, git, SSH, Ghostty, starship, VS Code, Claude Code, command-line tools and Mac apps. [Home Manager](https://nix-community.github.io/home-manager/) builds it with Nix.
 
 ## Set up a device
 
@@ -52,6 +52,20 @@ To update the Nix packages by hand, run `nix flake update` and switch again. To 
 - Ctrl+T finds a file with a preview, Option+C changes folder and Ctrl+R searches history.
 - Ctrl+Option+` opens a drop-down Ghostty terminal from any app while Ghostty is running. macOS asks for the Accessibility permission first.
 
+## Neovim
+
+`vim` and `vi` open Neovim. Nix installs its plugins and the language servers for Python, Rust, Nix and shell scripts. C and C++ work if the device has `clangd`, which comes with Apple's command line tools.
+
+Press `,` and wait to see the shortcuts. The main ones are:
+
+- `,f` finds a file, `,b` an open buffer and `,g` text in files.
+- F2 browses files and F3 lists the symbols in the current file.
+- `,tp` goes to a definition and `,tn` goes back. `K` shows documentation, `grn` renames and `gra` lists fixes.
+- `,h`, `,j`, `,k` and `,l` move between windows. Escape clears search highlights.
+- `gcc` comments a line.
+
+Settings are in `config/nvim/init.lua`, and take effect after `nix-home-switch`.
+
 ## Layout
 
 - `modules/`: shared settings, one file per topic. Each topic can be turned off, for example with `dotfiles.securityTools.enable = false`.
@@ -97,4 +111,4 @@ nix flake check
 
 ## License
 
-[MIT](LICENSE). Third-party files, such as the Vim color scheme, keep their own licenses.
+[MIT](LICENSE). Third-party files keep their own licenses.

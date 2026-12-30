@@ -68,14 +68,34 @@ in
     touch $out
   '';
 
-  vim-plugins = pkgs.runCommand "vim-plugins" { } ''
-    export HOME=$TMPDIR LANG=C.UTF-8
-    cp -rL ${combined.config.home-files}/.vim ${combined.config.home-files}/.vimrc $HOME
-    chmod -R u+w $HOME
-    ${pkgs.vim}/bin/vim -N -u $HOME/.vimrc -es \
-      -c 'if g:colors_name !=# "Tomorrow-Night" | cquit | endif' \
-      -c 'for name in ["ALELint", "CtrlP", "Git", "NERDTreeToggle", "TagbarToggle"] | if exists(":" . name) != 2 | cquit | endif | endfor' \
-      -c 'qall!'
-    touch $out
-  '';
+  neovim =
+    let
+      check = pkgs.writeText "check.lua" ''
+        assert(vim.g.colors_name == "tomorrow-night", "init.lua did not finish")
+        for _, command in ipairs({ "FzfLua", "Git", "Gitsigns" }) do
+          assert(vim.fn.exists(":" .. command) == 2, "missing command " .. command)
+        end
+        for _, server in ipairs({ "bashls", "nixd", "pyright", "ruff", "rust_analyzer" }) do
+          assert(vim.lsp.is_enabled(server), server .. " is not enabled")
+          local command = vim.lsp.config[server].cmd[1]
+          assert(vim.fn.executable(command) == 1, "missing language server " .. command)
+        end
+        vim.cmd.edit("example.py")
+        assert(vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()], "no syntax tree")
+      '';
+    in
+    pkgs.runCommand "neovim" { nativeBuildInputs = [ pkgs.git ]; } ''
+      export HOME=$TMPDIR LANG=C.UTF-8
+      cp -rL ${combined.config.home-files}/.config ${combined.config.home-files}/.local $HOME
+      chmod -R u+w $HOME
+      cd $HOME
+      ${lib.getExe combined.config.programs.neovim.finalPackage} --headless \
+        -c 'lua local ok, err = pcall(dofile, "${check}"); if not ok then print(err); vim.cmd.cquit() end' \
+        -c 'qall!' 2> errors || failed=1
+      if [[ -n ''${failed:-} || -s errors ]]; then
+        cat errors >&2
+        exit 1
+      fi
+      touch $out
+    '';
 }

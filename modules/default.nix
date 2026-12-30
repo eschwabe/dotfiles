@@ -7,13 +7,13 @@
     ./git.nix
     ./homebrew.nix
     ./macos.nix
+    ./neovim.nix
     ./one-password.nix
     ./packages.nix
     ./security-tools.nix
     ./shell.nix
     ./ssh.nix
     ./terminal.nix
-    ./vim.nix
     ./vscode.nix
   ];
 
