@@ -12,6 +12,7 @@
 - Add a new commit rather than rewriting pushed history. Don't force push. If a rebase needs it, give me the command to run.
 - Use `git switch` for branches. `git checkout` is blocked because it can discard uncommitted changes.
 - Prefix branch names with my GitHub username and a `/`.
+- Run `gh` as a single command, without pipes, redirects, `cd` or `$(...)`. On a Mac, those forms run in the sandbox, where `gh` can't connect. Use `--jq`, `-R` and `--body-file` instead.
 
 # GitHub Pull Requests
 - Open pull requests as drafts.
