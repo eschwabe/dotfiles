@@ -17,6 +17,7 @@
       vimdiffAlias = true;
 
       plugins = with pkgs.vimPlugins; [
+        d2-vim
         fzf-lua
         gitsigns-nvim
         mini-nvim

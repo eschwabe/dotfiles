@@ -29,6 +29,7 @@ in
     # Extensions that these install themselves are left out.
     dotfiles.vscode.extensions = [
       "anthropic.claude-code"
+      "d2lang.d2lang"
       "github.vscode-pull-request-github"
       "ms-azuretools.vscode-docker"
       "ms-python.python"

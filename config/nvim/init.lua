@@ -51,6 +51,9 @@ require("mini.pairs").setup()
 require("mini.files").setup()
 require("gitsigns").setup()
 
+-- No other file type is formatted on save.
+vim.g.d2_fmt_autosave = 0
+
 local fzf = require("fzf-lua")
 fzf.setup({ winopts = { preview = { default = "builtin" } } })
 fzf.register_ui_select()
