@@ -63,6 +63,7 @@ Press `,` and wait to see the shortcuts. The main ones are:
 - `,tp` goes to a definition and `,tn` goes back. `K` shows documentation, `grn` renames and `gra` lists fixes.
 - `,h`, `,j`, `,k` and `,l` move between windows. Escape clears search highlights.
 - `gcc` comments a line.
+- [D2](https://d2lang.com) diagrams are formatted when you save. To preview one in the browser while you edit, run `d2 --watch diagram.d2` in a terminal.
 
 Settings are in `config/nvim/init.lua`, and take effect after `nix-home-switch`.
 

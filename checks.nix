@@ -82,6 +82,8 @@ in
         end
         vim.cmd.edit("example.py")
         assert(vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()], "no syntax tree")
+        vim.cmd.edit("example.d2")
+        assert(vim.b.current_syntax == "d2", "no D2 highlighting")
       '';
     in
     pkgs.runCommand "neovim" { nativeBuildInputs = [ pkgs.git ]; } ''

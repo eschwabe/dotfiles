@@ -44,7 +44,11 @@
         uv
         xz
       ]
-      # Homebrew has a newer release, which writes files this one can't open.
-      ++ lib.optional (!config.dotfiles.homebrew.enable) duckdb;
+      # Homebrew has newer releases of these. Its DuckDB writes files that this
+      # one can't open.
+      ++ lib.optionals (!config.dotfiles.homebrew.enable) [
+        d2
+        duckdb
+      ];
   };
 }
